@@ -3,10 +3,7 @@ import {
   formatReportReference,
   getInspectionPhotoUrl,
 } from "@/lib/report-design";
-import {
-  formatInspectionPhotoTileLabel,
-  LAV_DIGITAL_INSPECTION_ANGLES,
-} from "@/lib/inspection-angles";
+import { LAV_DIGITAL_INSPECTION_ANGLES } from "@/lib/inspection-angles";
 import type {
   DamageAnalysis,
   InspectionPhoto,
@@ -46,8 +43,7 @@ const LAV_IDENTIFICATION_ANGLE_IDS = [
 
 function lavReportPhotoTitle(angleId: string): string {
   const def = LAV_DIGITAL_INSPECTION_ANGLES.find((a) => a.id === angleId);
-  const label = def?.label ?? angleId;
-  return formatInspectionPhotoTileLabel(label, angleId);
+  return def?.label ?? angleId;
 }
 
 export const LAV_REPORT_TITLE = "Lender Asset Verification Report";

@@ -58,10 +58,7 @@ const lavReport = buildLavCarSampleReport();
 const lavPhotos = buildLavCarSamplePhotos();
 const lavVm = buildLavReportViewModel(lavReport, lavPhotos, null);
 for (const slot of [...lavVm.walkaround, ...lavVm.identification]) {
-  const expected = formatInspectionPhotoTileLabel(
-    getInspectionAngleLabelForReport(slot.angleId, lavReport),
-    slot.angleId,
-  );
+  const expected = getInspectionAngleLabelForReport(slot.angleId, lavReport);
   if (slot.title !== expected) {
     console.error(
       `LAV report slot ${slot.angleId}: title "${slot.title}" !== "${expected}"`,
