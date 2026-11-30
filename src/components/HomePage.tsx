@@ -14,7 +14,7 @@ import { HeroCheckLead } from "@/components/HeroCheckLead";
 import { ScrollToCheckOnHash } from "@/components/ScrollToCheckOnHash";
 import { Reveal } from "@/components/Reveal";
 import { HowItWorksSection } from "@/components/HowItWorksSection";
-import { HomeSolutionsSection } from "@/components/HomeSolutionsSection";
+import { HomeSolutionsOnDemand } from "@/components/HomeSolutionsOnDemand";
 import type { SolutionTab } from "@/content/solutions-hub";
 
 const INSIGHT_PILLARS = [
@@ -200,7 +200,7 @@ export function HomePage({
 
       <HowItWorksSection />
 
-      <HomeSolutionsSection initialTab={solutionsTab} />
+      <HomeSolutionsOnDemand initialTab={solutionsTab} />
 
       <section id="faq" className="scroll-mt-24 bg-white py-12 dark:bg-ink-950 sm:py-16 lg:py-20">
         <div className="av-site-container">
