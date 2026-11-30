@@ -18,6 +18,7 @@ function formatPayload(payload: PrePurchaseBookingPayload): string {
     "",
     `Vehicle type: ${payload.vehicleCategory || "passenger"}`,
     `Vehicle: ${payload.vehicleYear} ${payload.vehicleMake} ${payload.vehicleModel}`,
+    `Colour: ${payload.vehicleColour || "—"}`,
     `Rego: ${payload.vehicleRego} (${payload.vehicleState})`,
     `VIN: ${payload.vehicleVin || "—"}`,
     "",

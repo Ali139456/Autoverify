@@ -5,7 +5,10 @@ import {
 import { generatePpiTaxInvoicePdfBuffer } from "@/lib/ppi-tax-invoice-pdf-buffer";
 import { getContactInboxEmail } from "@/lib/site-contact";
 import { getBaseUrl } from "@/lib/stripe";
-import { PPI_CUSTOMER_BOOKING_HEADING } from "./constants";
+import {
+  PPI_CUSTOMER_BOOKING_HEADING,
+  PPI_REQUEST_FOLLOW_UP_MESSAGE,
+} from "./constants";
 import {
   listPriceForPpiVehicleCategory,
   normalizePpiVehicleCategory,
@@ -88,18 +91,26 @@ export async function sendPrePurchaseCustomerConfirmationEmail(
     .filter((s) => s.trim())
     .join(", ");
 
+  const colourRow = payload.vehicleColour?.trim()
+    ? `<tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Colour</strong><br />${escapeBrandedEmailHtml(payload.vehicleColour)}</td></tr>`
+    : "";
   const regoRow = payload.vehicleRego?.trim()
-    ? `<tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Rego</strong><br />${escapeBrandedEmailHtml(payload.vehicleRego)} ${escapeBrandedEmailHtml(payload.vehicleState)}</td></tr>`
+    ? `<tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Registration plate</strong><br />${escapeBrandedEmailHtml(payload.vehicleRego)} ${escapeBrandedEmailHtml(payload.vehicleState)}</td></tr>`
+    : "";
+  const vinRow = payload.vehicleVin?.trim()
+    ? `<tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>VIN</strong><br />${escapeBrandedEmailHtml(payload.vehicleVin)}</td></tr>`
     : "";
 
   const bodyHtml = requestAck
     ? `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #e2e8f0;border-radius:10px;border-collapse:separate;overflow:hidden;margin-top:4px;">
   <tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Reference</strong><br />${escapeBrandedEmailHtml(payload.bookingRef)}</td></tr>
   <tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Vehicle</strong><br />${escapeBrandedEmailHtml(vehicle)}</td></tr>
+  ${colourRow}
   ${regoRow}
+  ${vinRow}
   <tr><td style="padding:12px 14px;font-size:13px;"><strong>Suburb</strong><br />${escapeBrandedEmailHtml(`${payload.suburb} NSW ${payload.postcode}`)}</td></tr>
 </table>
-<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#475569;">We will reply with a fixed price and the next available inspection time — usually within one business day.</p>`
+<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#475569;">${escapeBrandedEmailHtml(PPI_REQUEST_FOLLOW_UP_MESSAGE)}</p>`
     : `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #e2e8f0;border-radius:10px;border-collapse:separate;overflow:hidden;margin-top:4px;">
   <tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Booking ref</strong><br />${escapeBrandedEmailHtml(payload.bookingRef)}</td></tr>
   <tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Vehicle</strong><br />${escapeBrandedEmailHtml(vehicle)}</td></tr>

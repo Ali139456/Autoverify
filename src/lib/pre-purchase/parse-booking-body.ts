@@ -109,6 +109,7 @@ export function parsePrePurchaseBookingBody(
   }
 
   let vehicleRego = clampText(body.vehicleRego, 24);
+  const vehicleColour = clampText(body.vehicleColour, 48);
   const vehicleState = clampText(body.vehicleState, 8).toUpperCase() || "NSW";
   let vehicleMake = clampText(body.vehicleMake, 80);
   let vehicleModel = clampText(body.vehicleModel, 80);
@@ -129,7 +130,12 @@ export function parsePrePurchaseBookingBody(
       return { error: "Enter the registration plate or VIN for the vehicle." };
     }
   } else {
-    vehicleRego = vehicleRego || "";
+    if (!vehicleRego) {
+      return { error: "Enter the registration plate." };
+    }
+    if (!vehicleColour) {
+      return { error: "Enter the vehicle colour." };
+    }
   }
   if (!vehicleMake || !vehicleModel) {
     return { error: "Enter the vehicle make, model and year." };
@@ -170,6 +176,7 @@ export function parsePrePurchaseBookingBody(
       addressLine: clampText(body.addressLine, 200),
       accessNotes,
       vehicleRego,
+      vehicleColour,
       vehicleState,
       vehicleVin: clampText(body.vehicleVin, 32).toUpperCase(),
       vehicleMake,

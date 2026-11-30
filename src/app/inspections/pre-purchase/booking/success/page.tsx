@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PPI_REQUEST_FOLLOW_UP_MESSAGE } from "@/lib/pre-purchase/constants";
 
 export default async function PrePurchaseBookingSuccessPage({
   searchParams,
@@ -20,7 +21,7 @@ export default async function PrePurchaseBookingSuccessPage({
         ) : null}
         <p>
           {isRequest
-            ? "We will reply with a fixed price and the next available inspection time — usually within one business day."
+            ? PPI_REQUEST_FOLLOW_UP_MESSAGE
             : "We will schedule the inspection and be in touch within 24 hours to confirm your inspection date and time."}
         </p>
       </div>

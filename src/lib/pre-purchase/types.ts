@@ -9,6 +9,7 @@ export type PrePurchaseBookingPayload = {
   addressLine: string;
   accessNotes: string;
   vehicleRego: string;
+  vehicleColour: string;
   vehicleState: string;
   vehicleVin: string;
   vehicleMake: string;

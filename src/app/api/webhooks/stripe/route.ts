@@ -58,6 +58,7 @@ export async function POST(req: NextRequest) {
         addressLine: String(meta.ppiAddress ?? ""),
         accessNotes: String(meta.ppiAccess ?? ""),
         vehicleRego: String(meta.ppiRego ?? "").split(" ")[0] ?? "",
+        vehicleColour: String(meta.ppiColour ?? ""),
         vehicleState:
           String(meta.ppiRego ?? "").split(" ").pop() ?? "NSW",
         vehicleVin: String(meta.ppiVin ?? ""),

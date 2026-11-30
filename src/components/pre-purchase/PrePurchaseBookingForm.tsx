@@ -129,15 +129,6 @@ export function PrePurchaseBookingForm({
         >
           Booking request
         </p>
-        <h2
-          className={
-            dark
-              ? "mt-2 text-2xl font-bold text-white sm:text-[1.65rem]"
-              : "mt-2 text-2xl font-bold text-slate-900 dark:text-white sm:text-[1.65rem]"
-          }
-        >
-          Book inspection
-        </h2>
         <p
           className={
             dark
@@ -245,6 +236,38 @@ export function PrePurchaseBookingForm({
         </label>
 
         <label className="block">
+          <span className={labelClass}>Colour</span>
+          <input
+            required={requestFlow}
+            name="vehicleColour"
+            placeholder="White"
+            className={fieldClass}
+          />
+        </label>
+
+        <label className="block">
+          <span className={labelClass}>Registration plate</span>
+          <input
+            required={requestFlow}
+            name="vehicleRego"
+            autoComplete="off"
+            placeholder="ABC123"
+            className={fieldClass}
+          />
+        </label>
+
+        <label className="block sm:col-span-2">
+          <span className={labelClass}>VIN (optional)</span>
+          <input
+            name="vehicleVin"
+            autoComplete="off"
+            placeholder="17-character VIN"
+            maxLength={17}
+            className={fieldClass}
+          />
+        </label>
+
+        <label className="block">
           <span className={labelClass}>Listing link (optional)</span>
           <input
             name="listingUrl"
@@ -291,7 +314,7 @@ export function PrePurchaseBookingForm({
         disabled={busy}
         className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent-500 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-accent-600 disabled:opacity-60 sm:w-auto sm:min-w-[15.5rem]"
       >
-        {busy ? "Sending…" : "Request this inspection"}
+        {busy ? "Sending…" : "Book Inspection"}
         <ArrowRight className="h-4 w-4" aria-hidden />
       </button>
     </form>
