@@ -1,7 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
-import { PPI_SAMPLE_REPORT_HREF } from "@/lib/pre-purchase/sample-report";
-import { SYDNEY_PPI_BOOK_HREF } from "@/lib/pre-purchase/sydney-ppi-paths";
 import { PrePurchaseBookingSection } from "./PrePurchaseBookingSection";
 
 const PPI_HERO_IMAGE = "/vehicle-inspections/pre-purchase-hero.png";
@@ -23,22 +20,6 @@ export function PrePurchaseSite() {
               A qualified inspector attends the vehicle onsite, inspects the
               mechanical, interior and body condition and delivers a digital
               report with photos.
-            </p>
-            <p className="mt-6 flex flex-wrap gap-4">
-              <Link
-                href={SYDNEY_PPI_BOOK_HREF}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-accent-600 underline-offset-2 hover:underline dark:text-accent-400"
-              >
-                Sydney book inspection
-              </Link>
-              <Link
-                href={PPI_SAMPLE_REPORT_HREF}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-accent-400 underline-offset-2 hover:underline"
-              >
-                Download sample pre-purchase report (PDF)
-              </Link>
             </p>
           </div>
           <figure className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-lg">
