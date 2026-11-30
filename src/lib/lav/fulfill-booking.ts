@@ -90,10 +90,9 @@ export async function fulfillLavBooking(
   const assetReportIds: string[] = [];
   const smsWarnings: string[] = [];
 
-  const paid =
-    record.status === "paid" ||
-    record.status === "invoiced" ||
-    payload.promoCode === "AVINV";
+  // Paid access comes only from server-set status (Stripe-confirmed or approved invoice
+  // account) — never from the client-supplied promo code.
+  const paid = record.status === "paid" || record.status === "invoiced";
 
   for (let i = 0; i < payload.assets.length; i++) {
     const asset = payload.assets[i];

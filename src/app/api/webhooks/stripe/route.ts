@@ -104,6 +104,10 @@ export async function POST(req: NextRequest) {
     if (lavRef && session.payment_status === "paid") {
       const existing = await getLavBookingByStripeSession(session.id);
       const bookingRef = existing?.bookingRef ?? lavRef;
+      if (existing?.status === "fulfilled" && existing.fulfillment) {
+        // Stripe redelivery — already fulfilled; never downgrade or re-fulfil.
+        return NextResponse.json({ received: true });
+      }
       await updateLavBooking(bookingRef, {
         status: "paid",
         stripeSessionId: session.id,

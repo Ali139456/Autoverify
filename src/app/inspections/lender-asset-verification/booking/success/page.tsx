@@ -12,45 +12,46 @@ export default async function LavBookingSuccessPage({
 }: {
   searchParams: Promise<{ ref?: string; session_id?: string }>;
 }) {
-  const { ref, session_id: sessionId } = await searchParams;
-  let bookingRef = ref?.trim() ?? "";
+  // `?ref=` is untrusted and is NOT used to look anything up. The booking is identified
+  // only through the Stripe Checkout session, which must be paid, must name the booking
+  // in its (server-set) metadata, and must be the session we created for that booking.
+  const { session_id: rawSessionId } = await searchParams;
+  const sessionId = rawSessionId?.trim() ?? "";
+  let bookingRef = "";
   let captureLinks: { label: string; inspectUrl: string; assetIndex: number }[] =
     [];
 
-  if (sessionId) {
-    const bySession = await getLavBookingByStripeSession(sessionId);
-    if (bySession) bookingRef = bySession.bookingRef;
-  }
-
-  if (bookingRef && sessionId && isStripeConfigured()) {
+  if (sessionId && isStripeConfigured()) {
     try {
       const session = await getStripe().checkout.sessions.retrieve(sessionId);
-      if (session.payment_status === "paid") {
-        await updateLavBooking(bookingRef, {
-          status: "paid",
-          stripeSessionId: sessionId,
-        });
+      const metaRef = session.metadata?.lavBookingRef?.trim() ?? "";
+      const record = metaRef ? await getLavBookingByStripeSession(session.id) : null;
+
+      const verified =
+        session.payment_status === "paid" &&
+        record !== null &&
+        record.bookingRef === metaRef &&
+        record.stripeSessionId === session.id;
+
+      if (verified) {
+        bookingRef = record.bookingRef;
+        if (record.status === "pending_payment") {
+          await updateLavBooking(bookingRef, { status: "paid" });
+        }
+        let current = await getLavBookingByRef(bookingRef);
+        if (current?.status === "paid" && !current.fulfillment) {
+          try {
+            await fulfillLavBooking(bookingRef);
+            current = await getLavBookingByRef(bookingRef);
+          } catch {
+            // Webhook may fulfill shortly after redirect.
+          }
+        }
+        captureLinks = current?.fulfillment?.captureLinks ?? [];
       }
     } catch {
-      // Webhook may have already updated the booking.
+      // Invalid session id or Stripe error — show the generic message only.
     }
-  }
-
-  if (bookingRef) {
-    let record = await getLavBookingByRef(bookingRef);
-    if (
-      record &&
-      (record.status === "paid" || record.status === "invoiced") &&
-      !record.fulfillment
-    ) {
-      try {
-        await fulfillLavBooking(bookingRef);
-        record = await getLavBookingByRef(bookingRef);
-      } catch {
-        // Webhook may fulfill shortly after redirect.
-      }
-    }
-    captureLinks = record?.fulfillment?.captureLinks ?? [];
   }
 
   return (
@@ -64,7 +65,7 @@ export default async function LavBookingSuccessPage({
               We&apos;ve emailed confirmation and capture links.
             </>
           ) : (
-            "Your booking is being processed."
+            "Your booking is being processed. We'll email your confirmation and capture links shortly."
           )}
         </p>
         {captureLinks.length > 0 ? (

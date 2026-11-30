@@ -11,7 +11,9 @@ import { CheckoutPaymentConsent } from "@/components/CheckoutPaymentConsent";
 import { PaymentTermsModal } from "@/components/PaymentTermsModal";
 
 import { formatCents, getReportTierConfig } from "@/lib/pricing";
-import { applyPercentDiscount, lookupPromoCode } from "@/lib/promo-codes";
+import { applyPercentDiscount } from "@/lib/promo-discount";
+
+type AppliedPromo = { code: string; percentOff: number; label: string };
 import type { ReportTier } from "@/lib/types";
 import type { AutograbAssetCategory } from "@/lib/autograb-catalogue";
 
@@ -79,23 +81,41 @@ export function CheckoutBookingForm({
 
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [promoCode, setPromoCode] = useState("");
-  const [promoApplied, setPromoApplied] = useState<string | null>(null);
+  const [activePromo, setActivePromo] = useState<AppliedPromo | null>(null);
+  const [promoChecking, setPromoChecking] = useState(false);
+  const [promoRejected, setPromoRejected] = useState(false);
+  const promoApplied = activePromo?.code ?? null;
 
   const requiresPhones = tier === "insights_plus";
   const tierConfig = getReportTierConfig(tier);
-  const activePromo = promoApplied ? lookupPromoCode(promoApplied) : null;
   const totalCents = activePromo
     ? applyPercentDiscount(tierConfig.priceCents, activePromo.percentOff)
     : tierConfig.priceCents;
 
-  function applyPromoCode() {
-    const match = lookupPromoCode(promoCode);
-    if (!match) {
-      setPromoApplied(null);
-      return;
+  async function applyPromoCode() {
+    const code = promoCode.trim();
+    setActivePromo(null);
+    setPromoRejected(false);
+    if (!code) return;
+    setPromoChecking(true);
+    try {
+      const res = await fetch("/api/promo/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      if (!res.ok) {
+        setPromoRejected(true);
+        return;
+      }
+      const match = (await res.json()) as AppliedPromo;
+      setActivePromo(match);
+      setPromoCode(match.code);
+    } catch {
+      setPromoRejected(true);
+    } finally {
+      setPromoChecking(false);
     }
-    setPromoApplied(match.code);
-    setPromoCode(match.code);
   }
 
   function onPostcodeChange(raw: string) {
@@ -463,12 +483,13 @@ export function CheckoutBookingForm({
                 value={promoCode}
                 onChange={(e) => {
                   setPromoCode(e.target.value.toUpperCase());
-                  setPromoApplied(null);
+                  setActivePromo(null);
+                  setPromoRejected(false);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
-                    applyPromoCode();
+                    void applyPromoCode();
                   }
                 }}
                 className={inputClass}
@@ -479,13 +500,18 @@ export function CheckoutBookingForm({
             </label>
             <button
               type="button"
-              onClick={applyPromoCode}
+              onClick={() => void applyPromoCode()}
+              disabled={promoChecking}
               className="shrink-0 rounded-xl border border-accent-500 bg-white px-4 py-3 text-sm font-bold text-accent-600 transition hover:bg-accent-50 dark:border-accent-400 dark:bg-ink-900 dark:text-accent-300 dark:hover:bg-accent-500/10 sm:py-3"
             >
               Apply
             </button>
           </div>
-          {promoCode.trim() && !activePromo && promoCode.length >= 4 ? (
+          {promoRejected ? (
+            <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+              That code is not valid. Check it, or continue without a discount.
+            </p>
+          ) : promoCode.trim() && !activePromo && promoCode.length >= 4 ? (
             <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
               Tap Apply to validate your code, or continue without a discount.
             </p>

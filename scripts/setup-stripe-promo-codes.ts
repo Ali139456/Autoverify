@@ -1,6 +1,8 @@
 /**
 
- * Creates Stripe coupons + promotion codes AVFREE (100% off) and AVCLUB (10% off).
+ * Creates Stripe coupons + promotion codes for every code in the PROMO_CODES env var
+ * (see src/lib/promo-codes.ts). Stripe promotion codes are redeemable by anyone on
+ * Stripe Checkout, so never create one for a 100%-off code.
 
  * Run once per Stripe account (test or live):
 

@@ -13,6 +13,7 @@ import { LAV_INVOICE_PROMO } from "@/lib/lav/types";
 import { isStripeConfigured } from "@/lib/stripe";
 import {
   guardBrowserPost,
+  isProductionRuntime,
   readBoundedJson,
 } from "@/lib/security";
 
@@ -96,6 +97,19 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    if (isProductionRuntime()) {
+      // Never hand out free bookings because Stripe is misconfigured or errored.
+      console.error(
+        "[lav-booking] Stripe checkout unavailable in production; booking left pending_payment:",
+        payload.bookingRef,
+      );
+      return NextResponse.json(
+        { error: "Online payment is temporarily unavailable. Please email us to book." },
+        { status: 503 },
+      );
+    }
+
+    // Local/dev demo mode only.
     await updateLavBooking(payload.bookingRef, { status: "paid" });
     after(async () => {
       try {

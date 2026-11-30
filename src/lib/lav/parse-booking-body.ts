@@ -1,5 +1,9 @@
 import { clampText, isReasonableEmail } from "@/lib/security";
+import { isApprovedLavInvoiceAccount } from "./invoice-accounts";
 import { LAV_INVOICE_PROMO, type LavAssetInput, type LavBookingPayload } from "./types";
+
+/** Matches the booking form's per-booking asset limit. */
+const LAV_MAX_ASSETS_PER_BOOKING = 6;
 
 function normalizePromo(raw: string): string {
   return raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -18,6 +22,11 @@ export function parseLavBookingBody(
   const assetsRaw = Array.isArray(body.assets) ? body.assets : [];
   if (assetsRaw.length === 0) {
     return { error: "Add at least one asset." };
+  }
+  if (assetsRaw.length > LAV_MAX_ASSETS_PER_BOOKING) {
+    return {
+      error: `A booking can include up to ${LAV_MAX_ASSETS_PER_BOOKING} assets. Please contact us for larger orders.`,
+    };
   }
 
   const assets: LavAssetInput[] = assetsRaw.map((raw) => {
@@ -39,6 +48,12 @@ export function parseLavBookingBody(
   const promoCode = normalizePromo(clampText(body.promoCode, 32));
   if (promoCode && promoCode !== LAV_INVOICE_PROMO) {
     return { error: "That discount code is not valid for this booking." };
+  }
+  if (promoCode === LAV_INVOICE_PROMO && !isApprovedLavInvoiceAccount(contactEmail)) {
+    return {
+      error:
+        "Invoice billing isn't set up for this email address. Please pay by card, or contact us to open an invoice account.",
+    };
   }
 
   const subtotal = Number(body.subtotal);
