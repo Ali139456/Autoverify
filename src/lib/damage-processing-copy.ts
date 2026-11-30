@@ -19,6 +19,6 @@ export const AI_DAMAGE_FOLLOW_UP_EMAIL_PROMISE = `We will email you when AI cond
 /** Shown on the mobile capture “All done” screen while Ravin processes photos. */
 export const INSPECTION_CAPTURE_DONE_PENDING_MESSAGE = `${AI_DAMAGE_PROCESSING_SHORT} We will email you when assessment is complete and your updated report is ready.`;
 
-/** Photos saved; Ravin damage AI disabled (preview / hold). */
+/** Photos saved; live hold — no Ravin damage AI for customers yet. */
 export const INSPECTION_CAPTURE_DONE_PHOTOS_ONLY_MESSAGE =
-  "Your photos are saved and will appear on your report. AI condition assessment is not active on this environment.";
+  "Your walkaround photos are saved and will appear on your report with angle labels.";

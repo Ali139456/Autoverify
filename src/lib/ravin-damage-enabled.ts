@@ -1,10 +1,15 @@
+import { isLiveCustomerDeployment } from "@/lib/security";
+
 /**
- * When false, Insights+ inspection submit saves photos only (no Ravin S3 / damage AI).
- * Lender digital capture never uses this flag (photos-only path).
- * Default: on — set `AUTOVERIFI_RAVIN_DAMAGE_ENABLED=false` to disable Insights+ Ravin.
+ * Insights+ Ravin damage ingest + webhooks.
+ * Live (Vercel production): default off — photos and labels only for customers.
+ * Preview / local: default on for Ravin full-inspection testing.
+ * LAV digital capture never uses this flag.
+ * Override: `AUTOVERIFI_RAVIN_DAMAGE_ENABLED=true|false`.
  */
 export function isRavinDamageAnalysisEnabled(): boolean {
   const raw = process.env.AUTOVERIFI_RAVIN_DAMAGE_ENABLED?.trim().toLowerCase();
+  if (raw === "true") return true;
   if (raw === "false") return false;
-  return true;
+  return !isLiveCustomerDeployment();
 }

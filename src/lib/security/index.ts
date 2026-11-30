@@ -1,4 +1,4 @@
-export { isProductionRuntime } from "./env";
+export { isLiveCustomerDeployment, isProductionRuntime } from "./env";
 export { isAllowedPpsrCertificateUrl } from "./outbound-url";
 export {
   applySecurityHeaders,
