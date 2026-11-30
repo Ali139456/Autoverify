@@ -96,7 +96,21 @@ export function parsePrePurchaseBookingBody(
 
   let suburb = clampText(body.suburb, 80);
   let postcode = clampText(body.postcode, 8);
-  if (requestFlow && clampText(body.suburbPostcode, 120)) {
+  let addressLine = clampText(body.addressLine, 200);
+  const vehicleOwnerName = clampText(body.vehicleOwnerName, 120);
+  const vehicleOwnerPhone = clampText(body.vehicleOwnerPhone, 24);
+  const vehicleOwnerAddress = clampText(body.vehicleOwnerAddress, 300);
+
+  if (requestFlow && vehicleOwnerAddress) {
+    if (!vehicleOwnerName || !vehicleOwnerPhone.trim()) {
+      return { error: "Please complete the vehicle owner contact details." };
+    }
+    const parsedLoc = parseSuburbPostcodeLine(vehicleOwnerAddress);
+    if ("error" in parsedLoc) return parsedLoc;
+    suburb = parsedLoc.suburb;
+    postcode = parsedLoc.postcode;
+    addressLine = vehicleOwnerAddress;
+  } else if (requestFlow && clampText(body.suburbPostcode, 120)) {
     const parsedLoc = parseSuburbPostcodeLine(String(body.suburbPostcode));
     if ("error" in parsedLoc) return parsedLoc;
     suburb = parsedLoc.suburb;
@@ -158,6 +172,9 @@ export function parsePrePurchaseBookingBody(
       : applyPercentDiscount(listCents, promo.percentOff);
 
   const accessNotes = [
+    vehicleOwnerName
+      ? `Vehicle owner: ${vehicleOwnerName} (${vehicleOwnerPhone})`
+      : "",
     clampText(body.accessNotes, 500),
     listingUrl ? `Listing: ${listingUrl}` : "",
     sellerType ? `Seller: ${sellerType}` : "",
@@ -171,9 +188,11 @@ export function parsePrePurchaseBookingBody(
       contactName,
       contactEmail,
       contactPhone,
+      vehicleOwnerName,
+      vehicleOwnerPhone,
       suburb,
       postcode,
-      addressLine: clampText(body.addressLine, 200),
+      addressLine,
       accessNotes,
       vehicleRego,
       vehicleColour,

@@ -100,6 +100,13 @@ export async function sendPrePurchaseCustomerConfirmationEmail(
   const vinRow = payload.vehicleVin?.trim()
     ? `<tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>VIN</strong><br />${escapeBrandedEmailHtml(payload.vehicleVin)}</td></tr>`
     : "";
+  const ownerRows = payload.vehicleOwnerName?.trim()
+    ? `<tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Vehicle owner</strong><br />${escapeBrandedEmailHtml(payload.vehicleOwnerName)} · ${escapeBrandedEmailHtml(payload.vehicleOwnerPhone)}</td></tr>
+  <tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Address of vehicle</strong><br />${escapeBrandedEmailHtml(payload.addressLine || "—")}</td></tr>`
+    : "";
+  const suburbRow = payload.vehicleOwnerName?.trim()
+    ? ""
+    : `<tr><td style="padding:12px 14px;font-size:13px;"><strong>Suburb</strong><br />${escapeBrandedEmailHtml(`${payload.suburb} NSW ${payload.postcode}`)}</td></tr>`;
 
   const bodyHtml = requestAck
     ? `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #e2e8f0;border-radius:10px;border-collapse:separate;overflow:hidden;margin-top:4px;">
@@ -108,7 +115,8 @@ export async function sendPrePurchaseCustomerConfirmationEmail(
   ${colourRow}
   ${regoRow}
   ${vinRow}
-  <tr><td style="padding:12px 14px;font-size:13px;"><strong>Suburb</strong><br />${escapeBrandedEmailHtml(`${payload.suburb} NSW ${payload.postcode}`)}</td></tr>
+  ${ownerRows}
+  ${suburbRow}
 </table>
 <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#475569;">${escapeBrandedEmailHtml(PPI_REQUEST_FOLLOW_UP_MESSAGE)}</p>`
     : `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #e2e8f0;border-radius:10px;border-collapse:separate;overflow:hidden;margin-top:4px;">

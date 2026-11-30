@@ -4,6 +4,8 @@ export type PrePurchaseBookingPayload = {
   contactName: string;
   contactEmail: string;
   contactPhone: string;
+  vehicleOwnerName: string;
+  vehicleOwnerPhone: string;
   suburb: string;
   postcode: string;
   addressLine: string;

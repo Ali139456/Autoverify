@@ -10,7 +10,16 @@ function formatPayload(payload: PrePurchaseBookingPayload): string {
     `Email: ${payload.contactEmail}`,
     `Phone: ${payload.contactPhone}`,
     "",
-    `Location: ${payload.addressLine || "—"}, ${payload.suburb} NSW ${payload.postcode}`,
+    payload.vehicleOwnerName
+      ? `Vehicle owner: ${payload.vehicleOwnerName}`
+      : null,
+    payload.vehicleOwnerPhone
+      ? `Owner mobile: ${payload.vehicleOwnerPhone}`
+      : null,
+    `Vehicle address: ${payload.addressLine || "—"}`,
+    payload.vehicleOwnerName
+      ? null
+      : `Location: ${payload.addressLine || "—"}, ${payload.suburb} NSW ${payload.postcode}`,
     `Seller: ${payload.sellerType || "—"}`,
     payload.listingUrl ? `Listing: ${payload.listingUrl}` : null,
     `Notes: ${payload.accessNotes || "—"}`,

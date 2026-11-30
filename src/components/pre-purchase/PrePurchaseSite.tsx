@@ -34,7 +34,7 @@ export function PrePurchaseSite() {
           </figure>
         </div>
       </section>
-      <PrePurchaseBookingSection />
+      <PrePurchaseBookingSection formLayout="national" />
     </div>
   );
 }

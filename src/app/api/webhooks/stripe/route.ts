@@ -53,6 +53,8 @@ export async function POST(req: NextRequest) {
           session.customer_email ??
           "",
         contactPhone: meta.ppiContactPhone ?? "",
+        vehicleOwnerName: "",
+        vehicleOwnerPhone: "",
         suburb: "",
         postcode: "",
         addressLine: String(meta.ppiAddress ?? ""),

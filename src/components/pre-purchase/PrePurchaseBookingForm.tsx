@@ -22,6 +22,8 @@ type PrePurchaseBookingFormProps = {
   requestFlow?: boolean;
   showVehicleCategory?: boolean;
   defaultVehicleCategory?: PpiVehicleCategory;
+  /** National `/inspections/pre-purchase` — Denise mobile PPI booking form. */
+  formLayout?: "national" | "sydney";
 };
 
 export function PrePurchaseBookingForm({
@@ -30,7 +32,9 @@ export function PrePurchaseBookingForm({
   requestFlow = false,
   showVehicleCategory = true,
   defaultVehicleCategory = "passenger",
+  formLayout = "sydney",
 }: PrePurchaseBookingFormProps = {}) {
+  const national = formLayout === "national";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -119,28 +123,40 @@ export function PrePurchaseBookingForm({
           : "ppi-form mx-auto max-w-2xl space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-ink-900"
       }
     >
-      <div>
-        <p
+      {national ? (
+        <h2
           className={
             dark
-              ? "text-[11px] font-bold uppercase tracking-[0.2em] text-accent-400"
-              : "text-[11px] font-bold uppercase tracking-[0.2em] text-accent-500"
+              ? "text-xl font-bold text-white sm:text-2xl"
+              : "text-xl font-bold text-slate-900 dark:text-white sm:text-2xl"
           }
         >
-          Booking request
-        </p>
-        <p
-          className={
-            dark
-              ? "mt-3 text-sm leading-relaxed text-slate-400"
-              : "mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400"
-          }
-        >
-          Send the vehicle details and the suburb it is in. We reply with a fixed
-          price and the next available inspection time — usually within one
-          business day.
-        </p>
-      </div>
+          Book your Mobile Pre Purchase Inspection
+        </h2>
+      ) : (
+        <div>
+          <p
+            className={
+              dark
+                ? "text-[11px] font-bold uppercase tracking-[0.2em] text-accent-400"
+                : "text-[11px] font-bold uppercase tracking-[0.2em] text-accent-500"
+            }
+          >
+            Booking request
+          </p>
+          <p
+            className={
+              dark
+                ? "mt-3 text-sm leading-relaxed text-slate-400"
+                : "mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400"
+            }
+          >
+            Send the vehicle details and the suburb it is in. We reply with a
+            fixed price and the next available inspection time — usually within
+            one business day.
+          </p>
+        </div>
+      )}
 
       {showVehicleCategory ? (
         <label className="block">
@@ -199,16 +215,18 @@ export function PrePurchaseBookingForm({
           />
         </label>
 
-        <label className="block">
-          <span className={labelClass}>Suburb or postcode</span>
-          <input
-            required
-            name="suburbPostcode"
-            autoComplete="postal-code"
-            placeholder="Parramatta 2150"
-            className={fieldClass}
-          />
-        </label>
+        {!national ? (
+          <label className="block">
+            <span className={labelClass}>Suburb or postcode</span>
+            <input
+              required
+              name="suburbPostcode"
+              autoComplete="postal-code"
+              placeholder="Parramatta 2150"
+              className={fieldClass}
+            />
+          </label>
+        ) : null}
 
         <label className="block">
           <span className={labelClass}>Make, model and year</span>
@@ -287,6 +305,48 @@ export function PrePurchaseBookingForm({
           />
         </label>
       </div>
+
+      {national ? (
+        <fieldset className="space-y-4 rounded-xl border border-white/10 bg-black/20 p-4 sm:p-5">
+          <legend
+            className={`px-1 text-sm font-bold ${dark ? "text-white" : "text-slate-900 dark:text-white"}`}
+          >
+            Contact details of Vehicle owner
+          </legend>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="block sm:col-span-2 sm:max-w-md">
+              <span className={labelClass}>Name</span>
+              <input
+                required
+                name="vehicleOwnerName"
+                autoComplete="name"
+                placeholder="Seller or owner name"
+                className={fieldClass}
+              />
+            </label>
+            <label className="block sm:col-span-2 sm:max-w-md">
+              <span className={labelClass}>Mobile</span>
+              <input
+                required
+                name="vehicleOwnerPhone"
+                autoComplete="tel"
+                placeholder="0400 000 000"
+                className={fieldClass}
+              />
+            </label>
+            <label className="block sm:col-span-2">
+              <span className={labelClass}>Address of vehicle</span>
+              <input
+                required
+                name="vehicleOwnerAddress"
+                autoComplete="street-address"
+                placeholder="Street, suburb and NSW postcode (e.g. Mosman 2088)"
+                className={fieldClass}
+              />
+            </label>
+          </div>
+        </fieldset>
+      ) : null}
 
       <label className="block">
         <span className={labelClass}>Anything we should know? (optional)</span>

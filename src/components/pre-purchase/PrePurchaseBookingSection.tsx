@@ -10,12 +10,14 @@ export function PrePurchaseBookingSection({
   defaultVehicleCategory,
   containerClassName = "av-site-container",
   pageIntro,
+  formLayout = "sydney",
 }: {
   defaultVehicleCategory?: PpiVehicleCategory;
   /** Match Sydney PPI chrome width (`PAGE_CONTAINER`) on `/sydneyprepurchase/book`. */
   containerClassName?: string;
   /** Optional hero copy above the form (Sydney book page — same black canvas as form). */
   pageIntro?: React.ReactNode;
+  formLayout?: "national" | "sydney";
 } = {}) {
   return (
     <section className="w-full min-w-0 bg-black pb-16 pt-12 sm:pb-20 sm:pt-14">
@@ -29,6 +31,7 @@ export function PrePurchaseBookingSection({
             requestFlow
             showVehicleCategory
             defaultVehicleCategory={defaultVehicleCategory}
+            formLayout={formLayout}
           />
           <div className="space-y-4 lg:pt-1">
             <Sheet title="What's included">
