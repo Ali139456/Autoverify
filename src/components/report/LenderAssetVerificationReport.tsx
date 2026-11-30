@@ -244,7 +244,9 @@ export function LenderAssetVerificationReport({
             {LAV_REPORT_DISCLAIMER_SECTIONS.map((section) => (
               <section key={section.heading}>
                 <h4>{section.heading}</h4>
-                <p>{section.body}</p>
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+                ))}
               </section>
             ))}
           </div>

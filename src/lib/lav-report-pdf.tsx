@@ -344,7 +344,11 @@ export function LavReportPdf({
         {LAV_REPORT_DISCLAIMER_SECTIONS.map((section) => (
           <View key={section.heading}>
             <Text style={styles.disclaimerSub}>{section.heading}</Text>
-            <Text style={styles.disclaimerBody}>{section.body}</Text>
+            {section.paragraphs.map((paragraph) => (
+              <Text key={paragraph.slice(0, 48)} style={styles.disclaimerBody}>
+                {paragraph}
+              </Text>
+            ))}
           </View>
         ))}
         <Text style={[styles.disclaimerBody, { marginTop: 8 }]}>
