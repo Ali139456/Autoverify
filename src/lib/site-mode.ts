@@ -1,18 +1,5 @@
-const PUBLIC_PATHS = [
-  "/vehicleinspections",
-  "/inspect",
-  "/terms",
-  "/privacy",
-  "/check",
-  "/checkout",
-  "/report",
-  "/sample-report",
-  "/api/sample-report",
-  "/api/report",
-  "/about",
-  "/sydneyprepurchase",
-  "/inspections/pre-purchase",
-];
+/** While coming soon (no preview cookie): only essentials — full site via /preview login. */
+const PUBLIC_PATHS: string[] = [];
 
 const LIVE_HOSTS = new Set(["autoverifi.com.au", "www.autoverifi.com.au"]);
 
@@ -67,10 +54,6 @@ export function isPublicWhileComingSoon(pathname: string): boolean {
       (path) => pathname === path || pathname.startsWith(`${path}/`),
     )
   ) {
-    return true;
-  }
-
-  if (pathname.startsWith("/api/inspections/pre-purchase")) {
     return true;
   }
 

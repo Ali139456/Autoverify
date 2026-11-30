@@ -7,10 +7,14 @@ import {
   uploadInspectionPhoto,
 } from "@/lib/inspections";
 import type { InspectionSession } from "@/lib/types";
-import { INSPECTION_CAPTURE_DONE_PENDING_MESSAGE } from "@/lib/damage-processing-copy";
+import {
+  INSPECTION_CAPTURE_DONE_PHOTOS_ONLY_MESSAGE,
+  INSPECTION_CAPTURE_DONE_PENDING_MESSAGE,
+} from "@/lib/damage-processing-copy";
 import { isSupabaseServerConfigured } from "@/lib/supabase/server";
 import { analyzeDamage, isRavinLiveAccount } from "@/lib/ravin";
 import { submitInspectionToRavin } from "@/lib/ravin-ingest";
+import { isRavinDamageAnalysisEnabled } from "@/lib/ravin-damage-enabled";
 import { syncRavinReportIfPending } from "@/lib/ravin-background-sync";
 import {
   withRavinIngestError,
@@ -22,7 +26,7 @@ import type { DamageAnalysis, VehicleReport } from "@/lib/types";
 
 export type ManualDamageFinalizeResult = {
   ok: true;
-  mode: "demo" | "pending" | "s3" | "processing";
+  mode: "demo" | "pending" | "s3" | "processing" | "photos_only";
   message: string;
   damage?: DamageAnalysis;
 };
@@ -69,6 +73,19 @@ export async function finalizeManualDamageUpload(
   const inspection = await getInspectionByReportId(reportId);
   if (!inspection || inspection.photos.length === 0) {
     throw new Error("No photos were saved. Select at least one image and try again.");
+  }
+
+  if (!isRavinDamageAnalysisEnabled()) {
+    await updateInspection(inspection.id, {
+      status: "complete",
+      completedAt: new Date().toISOString(),
+    });
+    await updateReport(reportId, { workflowStatus: "complete" });
+    return {
+      ok: true,
+      mode: "photos_only",
+      message: INSPECTION_CAPTURE_DONE_PHOTOS_ONLY_MESSAGE,
+    };
   }
 
   const processingStartedAt =

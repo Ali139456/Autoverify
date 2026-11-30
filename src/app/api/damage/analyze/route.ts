@@ -14,6 +14,7 @@ import { getReport, updateReport } from "@/lib/store";
 import { isAutoVerifiReportId } from "@/lib/ravin-report-trace";
 import { isSupabaseServerConfigured } from "@/lib/supabase/server";
 import { guardBrowserPost, rejectOversizedBody } from "@/lib/security";
+import { isRavinDamageAnalysisEnabled } from "@/lib/ravin-damage-enabled";
 
 const MAX_PHOTOS = MANUAL_DAMAGE_UPLOAD_MAX_PHOTOS;
 /** Vercel serverless body limit is ~4.5 MB — stay under per photo. */
@@ -23,6 +24,13 @@ const MAX_SIZE = 4 * 1024 * 1024;
 export async function POST(req: NextRequest) {
   const blocked = guardBrowserPost(req, "damage-analyze", 120, 60 * 60 * 1000);
   if (blocked) return blocked;
+
+  if (!isRavinDamageAnalysisEnabled()) {
+    return NextResponse.json(
+      { error: "AI damage analysis is temporarily disabled." },
+      { status: 503 },
+    );
+  }
 
   const tooLarge = rejectOversizedBody(req, MAX_SINGLE_BODY);
   if (tooLarge) return tooLarge;

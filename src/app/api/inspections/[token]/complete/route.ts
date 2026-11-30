@@ -17,7 +17,11 @@ import {
   withRavinIngestTrace,
 } from "@/lib/ravin-payload-store";
 import { guardRateLimit, isBoundedAccessToken } from "@/lib/security";
-import { INSPECTION_CAPTURE_DONE_PENDING_MESSAGE } from "@/lib/damage-processing-copy";
+import {
+  INSPECTION_CAPTURE_DONE_PHOTOS_ONLY_MESSAGE,
+  INSPECTION_CAPTURE_DONE_PENDING_MESSAGE,
+} from "@/lib/damage-processing-copy";
+import { isRavinDamageAnalysisEnabled } from "@/lib/ravin-damage-enabled";
 
 export async function POST(
   req: NextRequest,
@@ -87,6 +91,24 @@ export async function POST(
     }
 
     await assertInspectionPhotosInStorage(freshInspection);
+
+    if (!isRavinDamageAnalysisEnabled()) {
+      await updateInspection(inspection.id, {
+        status: "complete",
+        completedAt: new Date().toISOString(),
+      });
+      await updateReport(inspection.reportId, {
+        workflowStatus: "complete",
+      });
+      return NextResponse.json({
+        ok: true,
+        mode: "photos_only",
+        complete: true,
+        missingAngles: progress.missing,
+        message: INSPECTION_CAPTURE_DONE_PHOTOS_ONLY_MESSAGE,
+      });
+    }
+
     const photoFiles = await downloadInspectionPhotos(freshInspection);
 
     await updateInspection(inspection.id, {
