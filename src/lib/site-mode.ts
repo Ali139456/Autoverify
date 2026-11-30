@@ -48,7 +48,22 @@ export function shouldShowComingSoonPage(
   return !grantsPreviewBypass(host, hasPreviewCookie);
 }
 
+/** Paid reports, capture, and PDF/photo APIs stay reachable while the marketing site is gated. */
+function isCustomerJourneyPath(pathname: string): boolean {
+  return (
+    pathname.startsWith("/report/") ||
+    pathname.startsWith("/inspect/") ||
+    pathname.startsWith("/api/report/") ||
+    pathname.startsWith("/api/inspections/") ||
+    pathname === "/checkout/success"
+  );
+}
+
 export function isPublicWhileComingSoon(pathname: string): boolean {
+  if (isCustomerJourneyPath(pathname)) {
+    return true;
+  }
+
   if (
     PUBLIC_PATHS.some(
       (path) => pathname === path || pathname.startsWith(`${path}/`),
