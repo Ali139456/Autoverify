@@ -167,8 +167,14 @@ export async function listReportIdsForDamageFollowUp(
 
   for (const row of data ?? []) {
     const history = (row as { history_data: VehicleReport | null }).history_data;
-    if (!history?.damage) continue;
+    if (!history) continue;
     if (history.damageFollowUpEmailSentAt) continue;
+    const rowStatus = String((row as { status?: string }).status ?? "");
+    const readyForEmail =
+      Boolean(history.damage) ||
+      rowStatus === "complete" ||
+      Boolean(history.lavContext?.inspectionType === "digital");
+    if (!readyForEmail) continue;
 
     const rowUpdatedAt = String(
       (row as { updated_at?: string }).updated_at ?? "",

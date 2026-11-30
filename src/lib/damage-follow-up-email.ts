@@ -2,6 +2,10 @@ import {
   getInspectionPhotoNotifyEmails,
   sendInspectionDamageFollowUpEmail,
 } from "@/lib/email";
+import {
+  getInspectionByReportId,
+  getInspectionProgress,
+} from "@/lib/inspections";
 import { getReport, updateReport } from "@/lib/store";
 import { listReportIdsForDamageFollowUp } from "@/lib/store-supabase";
 import { isSupabaseServerConfigured } from "@/lib/supabase/server";
@@ -13,6 +17,16 @@ function isLavDigitalReport(report: NonNullable<Awaited<ReturnType<typeof getRep
   );
 }
 
+async function hasCompletedWalkaroundPhotos(
+  reportId: string,
+): Promise<boolean> {
+  const inspection = await getInspectionByReportId(reportId);
+  if (!inspection || inspection.status !== "complete") {
+    return false;
+  }
+  return getInspectionProgress(inspection.photos).completed > 0;
+}
+
 /** Customer email when the report is ready (Insights+ damage or LAV digital capture complete). */
 export async function notifyDamageAssessmentCompleteEmail(
   reportId: string,
@@ -22,7 +36,8 @@ export async function notifyDamageAssessmentCompleteEmail(
     return false;
   }
   const lavDigital = isLavDigitalReport(report);
-  if (!lavDigital && !report.damage) {
+  const photosComplete = await hasCompletedWalkaroundPhotos(reportId);
+  if (!lavDigital && !report.damage && !photosComplete) {
     return false;
   }
 
@@ -70,41 +85,9 @@ export async function runDamageFollowUpEmailJob(): Promise<{
   let skipped = 0;
 
   for (const reportId of reportIds) {
-    let report = await getReport(reportId);
-    if (!report?.damage || report.damageFollowUpEmailSentAt) {
-      skipped += 1;
-      continue;
-    }
-
-    const emails = getInspectionPhotoNotifyEmails(report);
-    if (emails.length === 0) {
-      skipped += 1;
-      continue;
-    }
-
-    report = (await getReport(reportId)) ?? report;
-
-    let ok = true;
-    for (const email of emails) {
-      try {
-        await sendInspectionDamageFollowUpEmail(report, email);
-      } catch (err) {
-        ok = false;
-        console.error(
-          `[damage-follow-up] email failed for ${reportId} (${email}):`,
-          err,
-        );
-      }
-    }
-
-    if (ok) {
-      await updateReport(reportId, {
-        damageFollowUpEmailSentAt: new Date().toISOString(),
-      });
-      sent += 1;
-    } else {
-      skipped += 1;
-    }
+    const didSend = await notifyDamageAssessmentCompleteEmail(reportId);
+    if (didSend) sent += 1;
+    else skipped += 1;
   }
 
   return { scanned: reportIds.length, sent, skipped };

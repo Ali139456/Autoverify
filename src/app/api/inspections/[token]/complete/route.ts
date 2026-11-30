@@ -100,6 +100,14 @@ export async function POST(
       await updateReport(inspection.reportId, {
         workflowStatus: "complete",
       });
+      void notifyDamageAssessmentCompleteEmail(inspection.reportId).catch(
+        (err) => {
+          console.error(
+            `[inspections/complete] photos-only email failed (${report.id}):`,
+            err,
+          );
+        },
+      );
       return NextResponse.json({
         ok: true,
         mode: "photos_only",
