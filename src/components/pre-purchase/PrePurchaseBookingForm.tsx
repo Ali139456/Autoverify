@@ -360,13 +360,14 @@ export function PrePurchaseBookingForm({
         />
       </label>
 
-      {!requestFlow ? (
+      {/* Promo codes (e.g. AVFREE) stay server-side; not shown on national PPI booking. */}
+      {!requestFlow && !national ? (
         <label className="block sm:max-w-md">
           <span className={labelClass}>Discount code (optional)</span>
           <input
             name="promoCode"
             autoComplete="off"
-            placeholder="e.g. AVFREE"
+            placeholder="Enter your code"
             className={fieldClass}
           />
         </label>
