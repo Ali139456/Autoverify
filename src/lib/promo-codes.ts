@@ -19,7 +19,7 @@ export type PromoCodeDefinition = {
   label: string;
 };
 
-const DEFAULT_PROMO_CODES = "AVCLUB:10";
+const DEFAULT_PROMO_CODES = "AVCLUB:10,AVFREE:100";
 
 export function normalizePromoCode(raw: string): string {
   return raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");

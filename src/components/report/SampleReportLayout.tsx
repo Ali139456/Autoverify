@@ -26,6 +26,7 @@ import {
   countVehicleReportPages,
   FACTORY_FEATURES_PER_PRINT_SHEET,
 } from "@/lib/report-page-count";
+import { countWalkaroundPrintSheets } from "@/lib/walkaround-photo-layout";
 import { hasVehicleSpecContent } from "@/lib/vehicle-spec-sheet";
 import { VehicleSpecReportPage } from "@/components/report/VehicleSpecReportPage";
 
@@ -51,6 +52,9 @@ export function SampleReportLayout({ tier }: { tier: ReportTier }) {
   const hasAdditionalInspectionPhotos = samplePhotos.some(
     (photo) => isRecordOnlyInspectionPhoto(photo.angle),
   );
+  const walkaroundPhotoCount = samplePhotos.filter(
+    (photo) => !isRecordOnlyInspectionPhoto(photo.angle),
+  ).length;
   const factoryFeatureCount = report.vehicleSpec?.factoryFeatures.length ?? 0;
   const pageCount = countVehicleReportPages(
     includesDamage,
@@ -60,7 +64,11 @@ export function SampleReportLayout({ tier }: { tier: ReportTier }) {
     hasAdditionalInspectionPhotos,
     undefined,
     factoryFeatureCount,
+    walkaroundPhotoCount,
   );
+  const walkaroundSheetCount = includesDamage
+    ? countWalkaroundPrintSheets(walkaroundPhotoCount)
+    : 0;
 
   let reportPage = 1;
 
@@ -127,7 +135,10 @@ export function SampleReportLayout({ tier }: { tier: ReportTier }) {
             report={report}
             photos={samplePhotos}
             showActions={false}
-            photosPageLabel={`${reportPage++} / ${pageCount}`}
+            photosPageLabels={Array.from(
+              { length: walkaroundSheetCount },
+              () => `${reportPage++} / ${pageCount}`,
+            )}
             additionalPhotosPageLabel={
               hasAdditionalInspectionPhotos
                 ? `${reportPage++} / ${pageCount}`

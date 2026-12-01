@@ -63,6 +63,8 @@ export function PrePurchaseBookingForm({
     );
     if (requestFlow) {
       body.requestFlow = "true";
+    } else if (national) {
+      body.nationalForm = "true";
     }
     if (cancelReturnPath) {
       body.cancelReturnPath = cancelReturnPath;
@@ -358,6 +360,18 @@ export function PrePurchaseBookingForm({
         />
       </label>
 
+      {!requestFlow ? (
+        <label className="block sm:max-w-md">
+          <span className={labelClass}>Discount code (optional)</span>
+          <input
+            name="promoCode"
+            autoComplete="off"
+            placeholder="e.g. AVFREE"
+            className={fieldClass}
+          />
+        </label>
+      ) : null}
+
       {error ? (
         <p className="rounded-lg border border-red-500/40 bg-red-950/40 px-3 py-2 text-sm text-red-200">
           {error}
@@ -374,7 +388,11 @@ export function PrePurchaseBookingForm({
         disabled={busy}
         className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent-500 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-accent-600 disabled:opacity-60 sm:w-auto sm:min-w-[15.5rem]"
       >
-        {busy ? "Sending…" : "Book Inspection"}
+        {busy
+          ? "Sending…"
+          : requestFlow
+            ? "Book Inspection"
+            : "Continue to payment"}
         <ArrowRight className="h-4 w-4" aria-hidden />
       </button>
     </form>

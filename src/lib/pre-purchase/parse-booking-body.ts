@@ -74,8 +74,10 @@ export function parseVehicleDescriptionLine(
 }
 
 export type PrePurchaseParseOptions = {
-  /** Denise booking UI — suburb line + vehicle line, no rego/VIN required. */
+  /** Quote-first Sydney flow — no Stripe on submit. */
   requestFlow?: boolean;
+  /** National `/inspections/pre-purchase` form field layout (with or without payment). */
+  nationalForm?: boolean;
 };
 
 export function parsePrePurchaseBookingBody(
@@ -86,6 +88,11 @@ export function parsePrePurchaseBookingBody(
     options.requestFlow === true ||
     body.requestFlow === true ||
     String(body.requestFlow) === "true";
+  const nationalForm =
+    options.nationalForm === true ||
+    body.nationalForm === true ||
+    String(body.nationalForm) === "true";
+  const nationalFieldLayout = requestFlow || nationalForm;
   const contactName = clampText(body.contactName, 120);
   const contactEmail = clampText(body.contactEmail, 254).toLowerCase();
   const contactPhone = clampText(body.contactPhone, 24);
@@ -101,7 +108,7 @@ export function parsePrePurchaseBookingBody(
   const vehicleOwnerPhone = clampText(body.vehicleOwnerPhone, 24);
   const vehicleOwnerAddress = clampText(body.vehicleOwnerAddress, 300);
 
-  if (requestFlow && vehicleOwnerAddress) {
+  if (nationalFieldLayout && vehicleOwnerAddress) {
     if (!vehicleOwnerName || !vehicleOwnerPhone.trim()) {
       return { error: "Please complete the vehicle owner contact details." };
     }
@@ -110,7 +117,7 @@ export function parsePrePurchaseBookingBody(
     suburb = parsedLoc.suburb;
     postcode = parsedLoc.postcode;
     addressLine = vehicleOwnerAddress;
-  } else if (requestFlow && clampText(body.suburbPostcode, 120)) {
+  } else if (nationalFieldLayout && clampText(body.suburbPostcode, 120)) {
     const parsedLoc = parseSuburbPostcodeLine(String(body.suburbPostcode));
     if ("error" in parsedLoc) return parsedLoc;
     suburb = parsedLoc.suburb;
@@ -129,7 +136,7 @@ export function parsePrePurchaseBookingBody(
   let vehicleModel = clampText(body.vehicleModel, 80);
   let vehicleYear = clampText(body.vehicleYear, 8);
 
-  if (requestFlow && clampText(body.vehicleDescription, 160)) {
+  if (nationalFieldLayout && clampText(body.vehicleDescription, 160)) {
     const parsedVehicle = parseVehicleDescriptionLine(
       String(body.vehicleDescription),
     );
@@ -139,7 +146,7 @@ export function parsePrePurchaseBookingBody(
     vehicleModel = parsedVehicle.vehicleModel;
   }
 
-  if (!requestFlow) {
+  if (!nationalFieldLayout) {
     if (!vehicleRego && !clampText(body.vehicleVin, 32)) {
       return { error: "Enter the registration plate or VIN for the vehicle." };
     }

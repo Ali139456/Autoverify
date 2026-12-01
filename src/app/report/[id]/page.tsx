@@ -26,6 +26,7 @@ import {
   countVehicleReportPages,
   FACTORY_FEATURES_PER_PRINT_SHEET,
 } from "@/lib/report-page-count";
+import { countWalkaroundPrintSheets } from "@/lib/walkaround-photo-layout";
 import { hasVehicleSpecContent } from "@/lib/vehicle-spec-sheet";
 import { VehicleSpecReportPage } from "@/components/report/VehicleSpecReportPage";
 import { buildCheckSearchUrl } from "@/lib/vehicle-identifier";
@@ -98,6 +99,9 @@ export default async function ReportPage({
   const hasAdditionalInspectionPhotos = inspectionPhotos.some(
     (photo) => isRecordOnlyInspectionPhoto(photo.angle),
   );
+  const walkaroundPhotoCount = inspectionPhotos.filter(
+    (photo) => !isRecordOnlyInspectionPhoto(photo.angle),
+  ).length;
   const factoryFeatureCount = report.vehicleSpec?.factoryFeatures.length ?? 0;
   const pageCount = countVehicleReportPages(
     includesDamage,
@@ -107,7 +111,11 @@ export default async function ReportPage({
     hasAdditionalInspectionPhotos,
     undefined,
     factoryFeatureCount,
+    walkaroundPhotoCount,
   );
+  const walkaroundSheetCount = includesDamage
+    ? countWalkaroundPrintSheets(walkaroundPhotoCount)
+    : 0;
   let reportPage = 1;
 
   if (
@@ -205,7 +213,10 @@ export default async function ReportPage({
             photos={inspectionPhotos}
             inspectUrl={inspectUrlForOwner}
             showActions
-            photosPageLabel={`${reportPage++} / ${pageCount}`}
+            photosPageLabels={Array.from(
+              { length: walkaroundSheetCount },
+              () => `${reportPage++} / ${pageCount}`,
+            )}
             additionalPhotosPageLabel={
               hasAdditionalInspectionPhotos
                 ? `${reportPage++} / ${pageCount}`

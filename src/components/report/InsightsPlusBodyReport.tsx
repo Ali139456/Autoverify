@@ -15,6 +15,7 @@ import { InspectionStarter } from "@/components/InspectionStarter";
 import { ReportShell } from "./ReportShell";
 import { InspectionPhotoEvidenceCaption } from "./InspectionPhotoEvidence";
 import { ReportGuidedPhotoDisclaimer } from "./ReportGuidedPhotoDisclaimer";
+import { chunkWalkaroundPhotosForPrint } from "@/lib/walkaround-photo-layout";
 
 function PhotoTile({
   photo,
@@ -135,7 +136,7 @@ export function InsightsPlusBodyReport({
   photos,
   inspectUrl,
   showActions = false,
-  photosPageLabel,
+  photosPageLabels,
   additionalPhotosPageLabel,
   trailingContent,
 }: {
@@ -143,7 +144,8 @@ export function InsightsPlusBodyReport({
   photos: InspectionPhoto[];
   inspectUrl?: string | null;
   showActions?: boolean;
-  photosPageLabel: string;
+  /** One footer label per walkaround print sheet (split for pinned A4 layout). */
+  photosPageLabels: string[];
   additionalPhotosPageLabel?: string;
   /** Rendered at the end of the last Insights+ sheet (e.g. general disclaimer). */
   trailingContent?: ReactNode;
@@ -163,48 +165,76 @@ export function InsightsPlusBodyReport({
     reportReference: formatReportReference(report.vehicle),
   };
   const disclaimerOnLastSheet = additionalPhotos.length === 0;
+  const walkaroundChunks = chunkWalkaroundPhotosForPrint(walkaroundPhotos);
 
   return (
     <>
-      <div className="report-page-break report-page-flow report-sheet-pin-footer report-insights-plus-walkaround-sheet">
-        <ReportShell
-          {...shellProps}
-          pageLabel={photosPageLabel}
-          className="report-shell-insights-plus report-shell-insights-plus-photos !overflow-visible"
-        >
-          <div className="report-insights-plus-photos-body space-y-6">
-            <InsightsPlusTitleBlock vehicleTitle={vehicleTitle} />
+      {walkaroundChunks.map((chunk, index) => {
+        const isFirst = index === 0;
+        const isLastWalkaround = index === walkaroundChunks.length - 1;
+        const pageLabel =
+          photosPageLabels[index] ??
+          photosPageLabels[photosPageLabels.length - 1] ??
+          "";
+        return (
+          <div
+            key={`walkaround-sheet-${index}`}
+            className={`report-page-break report-sheet-pin-footer report-insights-plus-walkaround-sheet${
+              isFirst ? "" : " report-insights-plus-walkaround-sheet--continued"
+            }`}
+          >
+            <ReportShell
+              {...shellProps}
+              pageLabel={pageLabel}
+              className={`report-shell-insights-plus report-shell-insights-plus-photos !overflow-visible${
+                isFirst ? "" : " report-shell-insights-plus-walkaround-continued"
+              }`}
+            >
+              <div
+                className={`report-insights-plus-photos-body ${isFirst ? "space-y-6" : "space-y-4"}`}
+              >
+                {isFirst ? (
+                  <>
+                    <InsightsPlusTitleBlock vehicleTitle={vehicleTitle} />
 
-            {showActions ? (
-              <div className="report-no-print rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <InspectionStarter
-                  reportId={report.id}
-                  initialInspectUrl={inspectUrl}
-                  customerPhone={report.customerPhone}
-                  ownerPhone={report.ownerPhone}
-                  autoShowQr={!inspectUrl}
-                />
+                    {showActions ? (
+                      <div className="report-no-print rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <InspectionStarter
+                          reportId={report.id}
+                          initialInspectUrl={inspectUrl}
+                          customerPhone={report.customerPhone}
+                          ownerPhone={report.ownerPhone}
+                          autoShowQr={!inspectUrl}
+                        />
+                      </div>
+                    ) : null}
+
+                    {photos.length === 0 ? (
+                      <p className="text-sm text-slate-500">
+                        Complete the guided photo capture to show current condition
+                        images in this report.
+                      </p>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                    Auto Verifi Insights+ · {vehicleTitle}
+                  </p>
+                )}
+
+                <PhotoGroup photos={chunk} showAngleLabels />
+
+                {disclaimerOnLastSheet && isLastWalkaround ? (
+                  <>
+                    <ReportGuidedPhotoDisclaimer className="mt-6" />
+                    {trailingContent}
+                  </>
+                ) : null}
               </div>
-            ) : null}
-
-            {photos.length === 0 ? (
-              <p className="text-sm text-slate-500">
-                Complete the guided photo capture to show current condition images
-                in this report.
-              </p>
-            ) : null}
-
-            <PhotoGroup photos={walkaroundPhotos} showAngleLabels />
-
-            {disclaimerOnLastSheet ? (
-              <>
-                <ReportGuidedPhotoDisclaimer className="mt-6" />
-                {trailingContent}
-              </>
-            ) : null}
+            </ReportShell>
           </div>
-        </ReportShell>
-      </div>
+        );
+      })}
 
       {additionalPhotos.length > 0 && additionalPhotosPageLabel ? (
         <div className="report-page-break report-sheet-pin-footer report-insights-plus-additional-sheet">

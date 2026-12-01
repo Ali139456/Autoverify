@@ -6,8 +6,10 @@ import { generatePpiTaxInvoicePdfBuffer } from "@/lib/ppi-tax-invoice-pdf-buffer
 import { getContactInboxEmail } from "@/lib/site-contact";
 import { getBaseUrl } from "@/lib/stripe";
 import {
+  PPI_BOOKING_RECEIVED_TITLE,
   PPI_CUSTOMER_BOOKING_HEADING,
   PPI_REQUEST_FOLLOW_UP_MESSAGE,
+  ppiCustomerFirstName,
 } from "./constants";
 import {
   listPriceForPpiVehicleCategory,
@@ -108,6 +110,11 @@ export async function sendPrePurchaseCustomerConfirmationEmail(
     ? ""
     : `<tr><td style="padding:12px 14px;font-size:13px;"><strong>Suburb</strong><br />${escapeBrandedEmailHtml(`${payload.suburb} NSW ${payload.postcode}`)}</td></tr>`;
 
+  const firstName = escapeBrandedEmailHtml(
+    ppiCustomerFirstName(payload.contactName),
+  );
+  const bookingIntroHtml = `Hi ${firstName}, your Pre Purchase Inspection has been booked. ${escapeBrandedEmailHtml(PPI_REQUEST_FOLLOW_UP_MESSAGE)}`;
+
   const bodyHtml = requestAck
     ? `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #e2e8f0;border-radius:10px;border-collapse:separate;overflow:hidden;margin-top:4px;">
   <tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Reference</strong><br />${escapeBrandedEmailHtml(payload.bookingRef)}</td></tr>
@@ -117,25 +124,24 @@ export async function sendPrePurchaseCustomerConfirmationEmail(
   ${vinRow}
   ${ownerRows}
   ${suburbRow}
-</table>
-<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#475569;">${escapeBrandedEmailHtml(PPI_REQUEST_FOLLOW_UP_MESSAGE)}</p>`
+</table>`
     : `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #e2e8f0;border-radius:10px;border-collapse:separate;overflow:hidden;margin-top:4px;">
   <tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Booking ref</strong><br />${escapeBrandedEmailHtml(payload.bookingRef)}</td></tr>
   <tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Vehicle</strong><br />${escapeBrandedEmailHtml(vehicle)}</td></tr>
   ${regoRow}
-  <tr><td style="padding:12px 14px;font-size:13px;"><strong>Location</strong><br />${escapeBrandedEmailHtml(location || "—")}</td></tr>
+  ${vinRow}
+  ${colourRow}
+  ${ownerRows}
+  <tr><td style="padding:12px 14px;font-size:13px;"><strong>Location</strong><br />${escapeBrandedEmailHtml(location || payload.addressLine || "—")}</td></tr>
 </table>
-${buildPpiTaxInvoiceSummaryHtml(payload)}
-<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#475569;"><strong>Our team will confirm the inspection date and inspector details by email or phone within 24 hours.</strong></p>`;
+${buildPpiTaxInvoiceSummaryHtml(payload)}`;
 
   const html = buildBrandedEmailLayout({
     baseUrl,
     eyebrow: PPI_CUSTOMER_BOOKING_HEADING,
-    title: requestAck ? "Request received" : "Booking confirmed",
+    title: PPI_BOOKING_RECEIVED_TITLE,
     headerMetaLabel: requestAck ? "Received" : "Booked",
-    introHtml: requestAck
-      ? `Hi ${escapeBrandedEmailHtml(payload.contactName)}, thanks — we received your inspection request.`
-      : `Hi ${escapeBrandedEmailHtml(payload.contactName)}, thanks — your pre-purchase inspection is confirmed.`,
+    introHtml: bookingIntroHtml,
     bodyHtml,
   });
 

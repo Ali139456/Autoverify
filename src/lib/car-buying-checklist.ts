@@ -16,19 +16,19 @@ export const NEXT_STEPS_TO_PURCHASE_ITEMS: readonly NextStepsToPurchaseItem[] =
   [
     {
       title: "Pre-purchase inspection",
-      body: "Book a professional inspection before you buy (use Google to research a credible mobile pre-purchase inspections provider).",
+      body: "Book a professional inspection before you buy.",
       linkLabel: "autoverifi.com.au/inspections/pre-purchase",
       href: PRE_PURCHASE_INSPECTION_URL,
     },
     {
       title: "Payment escrow",
-      body: "Secure your payment with an independent escrow service.",
+      body: "Use a secure payment escrow service to settle your vehicle purchase.",
       linkLabel: "www.veme.me",
       href: "https://www.veme.me",
     },
     {
       title: "Registration and transport",
-      body: "Arrange registration transfers and vehicle transport.",
+      body: "Arrange a registration transfer and vehicle transport to complete your purchase.",
       linkLabel: "www.intraffic.com.au",
       href: "https://www.intraffic.com.au",
     },

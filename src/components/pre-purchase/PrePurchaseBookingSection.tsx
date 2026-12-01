@@ -28,7 +28,12 @@ export function PrePurchaseBookingSection({
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-start lg:gap-10 xl:gap-12">
           <PrePurchaseBookingForm
             variant="dark"
-            requestFlow
+            requestFlow={formLayout === "sydney"}
+            cancelReturnPath={
+              formLayout === "national"
+                ? "/inspections/pre-purchase"
+                : undefined
+            }
             showVehicleCategory
             defaultVehicleCategory={defaultVehicleCategory}
             formLayout={formLayout}

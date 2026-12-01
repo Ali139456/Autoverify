@@ -17,7 +17,12 @@ export async function POST(req: NextRequest) {
     const body = (await readBoundedJson(req)) as Record<string, unknown>;
     const requestFlow =
       body.requestFlow === true || String(body.requestFlow) === "true";
-    const parsed = parsePrePurchaseBookingBody(body, { requestFlow });
+    const nationalForm =
+      body.nationalForm === true || String(body.nationalForm) === "true";
+    const parsed = parsePrePurchaseBookingBody(body, {
+      requestFlow,
+      nationalForm,
+    });
     if ("error" in parsed) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }

@@ -1664,12 +1664,12 @@ html.dark body {
     page-break-inside: avoid !important;
   }
 
-  /* Walkaround grid can exceed one A4 — never clip with fixed sheet height. */
+  /* Walkaround: one pinned A4 per logical sheet (photos chunked in React). */
   #report-print-area > .report-insights-plus-walkaround-sheet.report-sheet-pin-footer {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
+    height: 279.5mm !important;
+    min-height: 279.5mm !important;
+    max-height: 279.5mm !important;
+    overflow: hidden !important;
     break-after: page !important;
     page-break-after: always !important;
   }
@@ -1677,16 +1677,27 @@ html.dark body {
   #report-print-area
     > .report-insights-plus-walkaround-sheet.report-sheet-pin-footer
     > .report-shell {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    break-inside: auto !important;
-    page-break-inside: auto !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #report-print-area .report-shell-insights-plus-walkaround-continued .report-shell-header {
+    display: none !important;
+  }
+
+  #report-print-area
+    > .report-insights-plus-walkaround-sheet--continued.report-sheet-pin-footer
+    > .report-shell
+    .report-shell-body {
+    padding-top: 10px !important;
   }
 
   .report-shell-insights-plus-photos .report-photo-grid {
-    break-inside: auto !important;
-    page-break-inside: auto !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   .report-shell-insights-plus-photos .report-photo-tile {

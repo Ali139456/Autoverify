@@ -11,6 +11,7 @@ export function countKeyInsightContinuationSheets(insightCount: number): number 
 
 import { FACTORY_FEATURES_PER_PRINT_SHEET } from "./factory-equipment-layout";
 import { PPSR_CERTIFICATE_SHEET_COUNT } from "./ppsr-certificate-public";
+import { countWalkaroundPrintSheets } from "./walkaround-photo-layout";
 
 export { FACTORY_FEATURES_PER_PRINT_SHEET };
 
@@ -31,6 +32,7 @@ export function countVehicleReportPages(
   _hasAdditionalInspectionPhotos = true,
   _keyInsightCount?: number,
   factoryFeatureCount = 0,
+  walkaroundPhotoCount = 0,
 ): number {
   void _keyInsightCount;
   let pages = 1; // Overview + all key insights + warranty (one sheet)
@@ -42,7 +44,7 @@ export function countVehicleReportPages(
     );
   }
   if (includesDamage) {
-    pages += 1; // Condition verification photos
+    pages += countWalkaroundPrintSheets(walkaroundPhotoCount);
     if (_hasAdditionalInspectionPhotos) pages += 1; // Additional photos (keys, registration papers)
   }
   pages += 1; // Next steps to purchase + general disclaimer
