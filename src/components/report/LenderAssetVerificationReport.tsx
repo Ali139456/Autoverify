@@ -111,6 +111,7 @@ export function LenderAssetVerificationReport({
 
   return (
     <div
+      id="report-print-area"
       className={`lav-report-stack mx-auto max-w-5xl px-3 pb-12 pt-4 sm:px-6${
         isSample ? " report-is-sample" : ""
       }`}

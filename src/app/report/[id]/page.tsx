@@ -118,7 +118,7 @@ export default async function ReportPage({
     const lavTotalPages = lavBodyPages;
 
     return (
-      <div className="min-h-screen bg-slate-100 dark:bg-ink-950">
+      <div className="report-view min-h-screen bg-slate-100 dark:bg-ink-950">
         <div className="report-no-print mx-auto flex max-w-3xl justify-end px-4 pt-6">
           <ReportPrintActions />
         </div>

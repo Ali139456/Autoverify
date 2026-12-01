@@ -836,6 +836,30 @@ html.dark body {
     box-shadow: none !important;
   }
 
+  /* Lender asset verification — centre the report sheet on A4 (print / Save as PDF). */
+  #report-print-area.lav-report-stack {
+    box-sizing: border-box !important;
+    width: 194mm !important;
+    max-width: 194mm !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    float: none !important;
+  }
+
+  #report-print-area.lav-report-stack .report-page-break {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  #report-print-area.lav-report-stack .report-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
   #report-print-area > .report-page-break {
     margin-top: 0 !important;
   }

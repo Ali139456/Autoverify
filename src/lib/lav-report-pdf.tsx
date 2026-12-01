@@ -40,8 +40,19 @@ const GREY = "#64748b";
 const LOGO = publicPdfImage(REPORT_LOGO_PNG_PATH);
 const LAV_TOTAL_PAGES = 2;
 
+const LAV_PDF_HORIZONTAL_PADDING = 40;
+
 const styles = StyleSheet.create({
-  page: { padding: 32, fontFamily: PDF_SANS, fontSize: 9, color: NAVY },
+  page: {
+    paddingTop: 32,
+    paddingBottom: 32,
+    paddingLeft: LAV_PDF_HORIZONTAL_PADDING,
+    paddingRight: LAV_PDF_HORIZONTAL_PADDING,
+    fontFamily: PDF_SANS,
+    fontSize: 9,
+    color: NAVY,
+  },
+  pageBody: { width: "100%" },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -76,8 +87,8 @@ const styles = StyleSheet.create({
   footer: {
     position: "absolute",
     bottom: 24,
-    left: 32,
-    right: 32,
+    left: LAV_PDF_HORIZONTAL_PADDING,
+    right: LAV_PDF_HORIZONTAL_PADDING,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -264,104 +275,108 @@ export function LavReportPdf({
     <Document title={vm.title}>
       <Page size="A4" style={styles.page}>
         {sample ? <LavPdfSampleWatermark /> : null}
-        <LavPdfHeader report={report} title={vm.title} />
-        <Text style={styles.section}>Vehicle details</Text>
-        <View style={styles.grid3}>
-          {detailRows.map(([label, value]) => (
-            <View key={label} style={styles.field}>
-              <Text style={styles.label}>{label}</Text>
-              <Text style={styles.value}>{value}</Text>
-            </View>
-          ))}
-        </View>
-        <Text style={styles.section}>Inspection summary</Text>
-        <Text style={styles.label}>Overall condition of vehicle</Text>
-        <Text style={styles.value}>
-          {condition === "good"
-            ? "✓ Good"
-            : condition === "fair"
-              ? "✓ Fair"
-              : condition === "poor"
-                ? "✓ Poor"
-                : "To be confirmed from image capture"}
-        </Text>
-        <Text style={[styles.section, { marginTop: 8 }]}>
-          Vehicle verification photos
-        </Text>
-        <View style={styles.photoRow}>
-          {vm.walkaround.map((slot) => (
-            <PdfPhotoSlot
-              key={slot.angleId}
-              title={slot.title}
-              photo={slot.photo}
-              boxStyle={styles.photoBoxWalkaround}
-              imageHeight={138}
-            />
-          ))}
+        <View style={styles.pageBody}>
+          <LavPdfHeader report={report} title={vm.title} />
+          <Text style={styles.section}>Vehicle details</Text>
+          <View style={styles.grid3}>
+            {detailRows.map(([label, value]) => (
+              <View key={label} style={styles.field}>
+                <Text style={styles.label}>{label}</Text>
+                <Text style={styles.value}>{value}</Text>
+              </View>
+            ))}
+          </View>
+          <Text style={styles.section}>Inspection summary</Text>
+          <Text style={styles.label}>Overall condition of vehicle</Text>
+          <Text style={styles.value}>
+            {condition === "good"
+              ? "✓ Good"
+              : condition === "fair"
+                ? "✓ Fair"
+                : condition === "poor"
+                  ? "✓ Poor"
+                  : "To be confirmed from image capture"}
+          </Text>
+          <Text style={[styles.section, { marginTop: 8 }]}>
+            Vehicle verification photos
+          </Text>
+          <View style={styles.photoRow}>
+            {vm.walkaround.map((slot) => (
+              <PdfPhotoSlot
+                key={slot.angleId}
+                title={slot.title}
+                photo={slot.photo}
+                boxStyle={styles.photoBoxWalkaround}
+                imageHeight={138}
+              />
+            ))}
+          </View>
         </View>
         <LavPdfFooter pageLabel={`1 / ${LAV_TOTAL_PAGES}`} />
       </Page>
 
       <Page size="A4" style={styles.page}>
         {sample ? <LavPdfSampleWatermark /> : null}
-        <LavPdfHeader report={report} title={vm.title} />
-        <Text style={styles.section}>Vehicle verification photos</Text>
-        <View style={styles.photoRowId}>
-          {vm.identification.map((slot) => (
-            <PdfPhotoSlot
-              key={slot.angleId}
-              title={slot.title}
-              photo={slot.photo}
-              boxStyle={styles.photoBoxId}
-              imageHeight={100}
-            />
-          ))}
-        </View>
-        {valuationRows.length > 0 ? (
-          <>
-            <Text style={styles.section}>Valuation</Text>
-            <Text style={styles.label}>Present value — market valuation</Text>
-            <View style={styles.valuationRow}>
-              {valuationRows.map((row) => (
-                <View key={row.label} style={styles.valuationBox}>
-                  <Text style={styles.label}>{row.label}</Text>
-                  <Text style={styles.valuationAmount}>
-                    {formatLavValuationRange(row.low, row.high)}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          </>
-        ) : null}
-        <Text
-          style={[
-            styles.disclaimerHeading,
-            { marginTop: valuationRows.length > 0 ? 12 : 8 },
-          ]}
-        >
-          {LAV_REPORT_DISCLAIMER_TITLE}
-        </Text>
-        {LAV_REPORT_DISCLAIMER_SECTIONS.map((section) => (
-          <View key={section.heading}>
-            <Text style={styles.disclaimerSub}>{section.heading}</Text>
-            {section.paragraphs.map((paragraph) => (
-              <Text key={paragraph.slice(0, 48)} style={styles.disclaimerBody}>
-                {paragraph}
-              </Text>
+        <View style={styles.pageBody}>
+          <LavPdfHeader report={report} title={vm.title} />
+          <Text style={styles.section}>Vehicle verification photos</Text>
+          <View style={styles.photoRowId}>
+            {vm.identification.map((slot) => (
+              <PdfPhotoSlot
+                key={slot.angleId}
+                title={slot.title}
+                photo={slot.photo}
+                boxStyle={styles.photoBoxId}
+                imageHeight={100}
+              />
             ))}
           </View>
-        ))}
-        <Text style={[styles.disclaimerBody, { marginTop: 8 }]}>
-          {generalTerms} ({REPORT_TERMS_URL}).
-        </Text>
-        {generalRest.map((paragraph) => (
-          <Text key={paragraph} style={styles.disclaimerBody}>
-            {paragraph}
+          {valuationRows.length > 0 ? (
+            <>
+              <Text style={styles.section}>Valuation</Text>
+              <Text style={styles.label}>Present value — market valuation</Text>
+              <View style={styles.valuationRow}>
+                {valuationRows.map((row) => (
+                  <View key={row.label} style={styles.valuationBox}>
+                    <Text style={styles.label}>{row.label}</Text>
+                    <Text style={styles.valuationAmount}>
+                      {formatLavValuationRange(row.low, row.high)}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </>
+          ) : null}
+          <Text
+            style={[
+              styles.disclaimerHeading,
+              { marginTop: valuationRows.length > 0 ? 12 : 8 },
+            ]}
+          >
+            {LAV_REPORT_DISCLAIMER_TITLE}
           </Text>
-        ))}
-        <Text style={[styles.disclaimerBody, { marginTop: 10 }]}>
-          {LAV_REPORT_DISCLAIMER_FOOTER}
-        </Text>
+          {LAV_REPORT_DISCLAIMER_SECTIONS.map((section) => (
+            <View key={section.heading}>
+              <Text style={styles.disclaimerSub}>{section.heading}</Text>
+              {section.paragraphs.map((paragraph) => (
+                <Text key={paragraph.slice(0, 48)} style={styles.disclaimerBody}>
+                  {paragraph}
+                </Text>
+              ))}
+            </View>
+          ))}
+          <Text style={[styles.disclaimerBody, { marginTop: 8 }]}>
+            {generalTerms} ({REPORT_TERMS_URL}).
+          </Text>
+          {generalRest.map((paragraph) => (
+            <Text key={paragraph} style={styles.disclaimerBody}>
+              {paragraph}
+            </Text>
+          ))}
+          <Text style={[styles.disclaimerBody, { marginTop: 10 }]}>
+            {LAV_REPORT_DISCLAIMER_FOOTER}
+          </Text>
+        </View>
         <LavPdfFooter pageLabel={`2 / ${LAV_TOTAL_PAGES}`} />
       </Page>
     </Document>
