@@ -230,15 +230,43 @@ export function PrePurchaseBookingForm({
           </label>
         ) : null}
 
-        <label className="block">
-          <span className={labelClass}>Make, model and year</span>
-          <input
-            required
-            name="vehicleDescription"
-            placeholder="2019 Toyota Hilux SR5"
-            className={fieldClass}
-          />
-        </label>
+        <div className="grid gap-5 sm:col-span-2 sm:grid-cols-3">
+          <label className="block">
+            <span className={labelClass}>Year</span>
+            <input
+              required
+              name="vehicleYear"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="2019"
+              minLength={4}
+              maxLength={4}
+              pattern="[0-9]{4}"
+              title="4-digit year, e.g. 2019"
+              className={fieldClass}
+            />
+          </label>
+          <label className="block">
+            <span className={labelClass}>Make</span>
+            <input
+              required
+              name="vehicleMake"
+              autoComplete="off"
+              placeholder="Toyota"
+              className={fieldClass}
+            />
+          </label>
+          <label className="block sm:col-span-1">
+            <span className={labelClass}>Model</span>
+            <input
+              required
+              name="vehicleModel"
+              autoComplete="off"
+              placeholder="Hilux SR5"
+              className={fieldClass}
+            />
+          </label>
+        </div>
 
         <label className="block">
           <span className={labelClass}>Who is selling it?</span>

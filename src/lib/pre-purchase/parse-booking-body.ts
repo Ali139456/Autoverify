@@ -136,7 +136,7 @@ export function parsePrePurchaseBookingBody(
   let vehicleModel = clampText(body.vehicleModel, 80);
   let vehicleYear = clampText(body.vehicleYear, 8);
 
-  if (nationalFieldLayout && clampText(body.vehicleDescription, 160)) {
+  if (!vehicleMake && !vehicleModel && clampText(body.vehicleDescription, 160)) {
     const parsedVehicle = parseVehicleDescriptionLine(
       String(body.vehicleDescription),
     );
@@ -144,6 +144,10 @@ export function parsePrePurchaseBookingBody(
     vehicleYear = parsedVehicle.vehicleYear;
     vehicleMake = parsedVehicle.vehicleMake;
     vehicleModel = parsedVehicle.vehicleModel;
+  }
+
+  if (vehicleYear && !/^\d{4}$/.test(vehicleYear)) {
+    return { error: "Enter a 4-digit vehicle year (e.g. 2019)." };
   }
 
   if (!nationalFieldLayout) {
@@ -159,7 +163,10 @@ export function parsePrePurchaseBookingBody(
     }
   }
   if (!vehicleMake || !vehicleModel) {
-    return { error: "Enter the vehicle make, model and year." };
+    return { error: "Enter the vehicle make and model." };
+  }
+  if (!vehicleYear) {
+    return { error: "Enter the vehicle year." };
   }
 
   const sellerType = clampText(body.sellerType, 40) || "private";
