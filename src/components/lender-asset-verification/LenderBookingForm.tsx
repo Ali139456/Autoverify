@@ -314,6 +314,7 @@ export const LenderBookingForm = forwardRef<
     if (!validateStep(5)) return;
     const payload = buildPayload();
     setSubmitting(true);
+    setStepError("");
     try {
       const res = await fetch(
         "/api/inspections/lender-asset-verification/booking",
@@ -335,7 +336,10 @@ export const LenderBookingForm = forwardRef<
         }[];
       };
       if (!res.ok) {
-        throw new Error(data.error ?? "submit failed");
+        throw new Error(
+          data.error ??
+            "We could not submit your booking. Please try again shortly.",
+        );
       }
       if (data.checkoutUrl) {
         window.location.href = data.checkoutUrl;
@@ -344,20 +348,15 @@ export const LenderBookingForm = forwardRef<
       setDoneRef(data.bookingRef ?? "");
       setDoneCaptureLinks(data.captureLinks ?? []);
       goTo(6, "replace");
-    } catch {
-      const lines = [
-        "Booking ref: (assign on server — resubmit or email details below)",
-        `Inspection: ${inspectionType}`,
-        `Total: ${money(totals.subtotal)} + GST ${money(totals.gst)} = ${money(totals.estimate)} inc GST`,
-        "",
-        ...payload.assets.map(
-          (a, i) =>
-            `Asset ${i + 1}: ${a.type} | ${a.year} ${a.make} ${a.model} | ID ${a.identifier || "-"} | Rego ${a.rego || "-"}`,
-        ),
-      ];
-      window.location.href = `mailto:${AUTOVERIFI_CONTACT_EMAIL}?subject=${encodeURIComponent("Asset verification booking")}&body=${encodeURIComponent(lines.join("\n"))}`;
-      setDoneRef("");
-      goTo(6, "replace");
+    } catch (err) {
+      const apiMessage =
+        err instanceof Error && err.message.trim()
+          ? err.message.trim()
+          : "We could not submit your booking. Please try again shortly.";
+      setStepError(
+        `${apiMessage} If it keeps failing, contact ${AUTOVERIFI_CONTACT_EMAIL}.`,
+      );
+      scrollBook();
     } finally {
       setSubmitting(false);
     }
@@ -977,11 +976,25 @@ export const LenderBookingForm = forwardRef<
                     <br />
                     You will be invoiced separately — no payment is required now.
                   </>
+                ) : null}
+                {doneCaptureLinks.length > 0 ? (
+                  <>
+                    <br />
+                    Confirmation has been emailed to you
+                    {vendorEmail.trim() ? ", the vendor," : ""} and any CC
+                    addresses on the booking.
+                  </>
+                ) : inspectionType.startsWith("Digital") ? (
+                  <>
+                    <br />
+                    After card payment, confirmation and capture links are emailed
+                    and shown on the payment success page.
+                  </>
                 ) : (
                   <>
-                    {" "}
-                    Confirmation and capture links are being emailed to you and
-                    the vendor (this usually takes under a minute).
+                    <br />
+                    A confirmation email has been sent with booking and vendor
+                    details. An inspector will confirm inspection date and time.
                   </>
                 )}
               </p>

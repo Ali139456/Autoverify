@@ -35,7 +35,7 @@ export function countVehicleReportPages(
   walkaroundPhotoCount = 0,
 ): number {
   void _keyInsightCount;
-  let pages = 1; // Overview + all key insights + warranty (one sheet)
+  let pages = 2; // Overview + key insights (PDF; browser print may combine on one sheet)
   pages += 2; // Valuations + market data; P-plate & ride-share
   if (hasVehicleSpecSheet) {
     pages += countVehicleSpecSheets(

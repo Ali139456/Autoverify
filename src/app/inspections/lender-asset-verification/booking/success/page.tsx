@@ -25,18 +25,24 @@ export default async function LavBookingSuccessPage({
     try {
       const session = await getStripe().checkout.sessions.retrieve(sessionId);
       const metaRef = session.metadata?.lavBookingRef?.trim() ?? "";
-      const record = metaRef ? await getLavBookingByStripeSession(session.id) : null;
+      let record = metaRef ? await getLavBookingByStripeSession(session.id) : null;
+      if (!record && metaRef) {
+        record = await getLavBookingByRef(metaRef);
+      }
 
       const verified =
         session.payment_status === "paid" &&
         record !== null &&
         record.bookingRef === metaRef &&
-        record.stripeSessionId === session.id;
+        (record.stripeSessionId === session.id || !record.stripeSessionId);
 
-      if (verified) {
+      if (verified && record) {
         bookingRef = record.bookingRef;
-        if (record.status === "pending_payment") {
-          await updateLavBooking(bookingRef, { status: "paid" });
+        if (record.status === "pending_payment" || !record.stripeSessionId) {
+          await updateLavBooking(bookingRef, {
+            status: "paid",
+            stripeSessionId: session.id,
+          });
         }
         let current = await getLavBookingByRef(bookingRef);
         if (current?.status === "paid" && !current.fulfillment) {

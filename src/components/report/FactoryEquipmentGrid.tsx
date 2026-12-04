@@ -17,17 +17,17 @@ export function FactoryEquipmentGrid({
       {rows.map((row, rowIndex) => (
         <div
           key={`factory-row-${rowIndex}`}
-          className="report-spec-factory-grid-row grid grid-cols-3 border-t border-slate-200 first:border-t-0"
+          className="report-spec-factory-grid-row grid grid-cols-3 items-stretch border-t border-slate-200 first:border-t-0"
         >
           {Array.from({ length: FACTORY_EQUIPMENT_COLUMNS }, (_, colIndex) => {
             const feature = row[colIndex];
             return (
               <div
                 key={`factory-cell-${rowIndex}-${colIndex}`}
-                className="report-spec-factory-grid-cell border-r border-slate-200 px-2.5 py-1.5 text-sm text-slate-700 last:border-r-0 sm:px-3 sm:py-2"
+                className="report-spec-factory-grid-cell flex items-start border-r border-slate-200 px-2.5 py-2 text-sm text-slate-700 last:border-r-0 sm:px-3 sm:py-2.5"
               >
                 {feature ? (
-                  <span className="block leading-snug">
+                  <span className="block leading-[1.4]">
                     {feature.label}
                     {feature.code ? (
                       <span className="ml-1 text-xs text-slate-400">

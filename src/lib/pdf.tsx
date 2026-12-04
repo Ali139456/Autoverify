@@ -154,11 +154,11 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     left: 0,
-    width: PDF_A4_WIDTH,
-    height: PDF_A4_HEIGHT,
+    right: 0,
+    bottom: 0,
     justifyContent: "center",
     alignItems: "center",
-    zIndex: 100,
+    zIndex: 999,
   },
   sampleWatermarkText: {
     width: PDF_A4_WIDTH * 1.85,
@@ -172,9 +172,11 @@ const styles = StyleSheet.create({
     transform: "rotate(-35deg)",
   },
   pageFrame: {
+    position: "relative",
     height: PDF_A4_HEIGHT,
     minHeight: PDF_A4_HEIGHT,
     flexDirection: "column",
+    zIndex: 0,
   },
   pageContent: {
     flex: 1,
@@ -382,6 +384,14 @@ const styles = StyleSheet.create({
     backgroundColor: "#f1f5f9",
     minHeight: 52,
   },
+  insightCardRideshare: {
+    minHeight: 96,
+    paddingBottom: 8,
+  },
+  insightCardLongCopy: {
+    minHeight: 88,
+    paddingBottom: 8,
+  },
   insightTop: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -557,17 +567,17 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRightWidth: PDF_BORDER_INNER,
     borderRightColor: BORDER_SLATE_200,
-    paddingVertical: 4,
+    paddingVertical: 6,
     paddingHorizontal: 8,
-    minHeight: 14,
-    justifyContent: "center",
+    minHeight: 16,
+    justifyContent: "flex-start",
   },
   factoryGridCellLast: {
     borderRightWidth: 0,
   },
   factoryGridCellText: {
     fontSize: 6.75,
-    lineHeight: 1.25,
+    lineHeight: 1.35,
     color: "#334155",
   },
   factoryGridCellCode: {
@@ -782,12 +792,12 @@ function PdfPageShell({
             {reportReference} | {pageLabel}
           </Text>
         </View>
+        {isSample ? (
+          <View style={styles.sampleWatermarkLayer}>
+            <Text style={styles.sampleWatermarkText}>SAMPLE</Text>
+          </View>
+        ) : null}
       </View>
-      {isSample ? (
-        <View style={styles.sampleWatermarkLayer}>
-          <Text style={styles.sampleWatermarkText}>SAMPLE</Text>
-        </View>
-      ) : null}
     </Page>
   );
 }
@@ -811,6 +821,14 @@ function PdfInsightGrid({ insights }: { insights: ReportInsight[] }) {
   );
 }
 
+function pdfInsightCardStyle(insight: ReportInsight) {
+  if (insight.id === "rideshare") return styles.insightCardRideshare;
+  if (insight.id === "servicing-guidelines" || insight.id === "warranty-status") {
+    return styles.insightCardLongCopy;
+  }
+  return {};
+}
+
 function PdfInsightCard({
   insight,
   last,
@@ -819,8 +837,15 @@ function PdfInsightCard({
   last: boolean;
 }) {
   const footnote = pdfInsightFootnote(insight);
+  const isRideshare = insight.id === "rideshare";
   return (
-          <View style={[styles.insightCard, last ? { marginRight: 0 } : {}]}>
+          <View
+            style={[
+              styles.insightCard,
+              pdfInsightCardStyle(insight),
+              last ? { marginRight: 0 } : {},
+            ]}
+          >
             <View style={styles.insightTop}>
               <PdfInsightIcon insightId={insight.id} size={14} />
               <Text style={styles.insightTitle}>{insight.title}</Text>
@@ -838,7 +863,7 @@ function PdfInsightCard({
                             : PDF_INSIGHT_BODY,
                         fontFamily: PDF_SANS,
                         color: pdfRideShareLineColor(line.variant),
-                        marginTop: lineIndex === 0 ? 0 : 2,
+                        marginTop: lineIndex === 0 ? 0 : isRideshare ? 1 : 2,
                         lineHeight: PDF_INSIGHT_LINE,
                         textAlign: insight.id === "rideshare" ? "left" : undefined,
                       }}
@@ -1226,11 +1251,9 @@ function PdfRideShareSupplementContent() {
 
 function CarInsightsIntroLeadPage({
   report,
-  insights,
   pageLabel,
 }: {
   report: VehicleReport;
-  insights: ReportInsight[];
   pageLabel: string;
 }) {
   const { vehicle } = report;
@@ -1280,13 +1303,26 @@ function CarInsightsIntroLeadPage({
           <PdfVehicleHero vehicle={vehicle} vehicleTitle={vehicleTitle} />
         </View>
 
-        {insights.length > 0 ? (
-          <View style={{ marginTop: 8 }}>
-            <Text style={styles.sectionLabel}>Key Insights</Text>
-            <PdfInsightGrid insights={insights} />
-          </View>
-        ) : null}
+      </View>
+    </PdfPageShell>
+  );
+}
 
+function KeyInsightsPdfPage({
+  report,
+  insights,
+  pageLabel,
+}: {
+  report: VehicleReport;
+  insights: ReportInsight[];
+  pageLabel: string;
+}) {
+  if (insights.length === 0) return null;
+  return (
+    <PdfPageShell report={report} pageLabel={pageLabel}>
+      <View style={styles.bodyCompact}>
+        <Text style={styles.title}>Key Insights</Text>
+        <PdfInsightGrid insights={insights} />
       </View>
     </PdfPageShell>
   );
@@ -2096,7 +2132,7 @@ export function ReportPdf({
     : 0;
   const keyInsights = buildKeyInsights(report);
   const totalPages =
-    1 + // Overview + all key insights + warranty
+    2 + // Overview; key insights
     2 + // Valuations + market; P-plate & ride-share
     specPageCount +
     insightsPlusPageCount +
@@ -2104,6 +2140,7 @@ export function ReportPdf({
   let pageNumber = 1;
   const nextPageLabel = () => `${pageNumber++} / ${totalPages}`;
   const introLeadLabel = nextPageLabel();
+  const keyInsightsLabel = nextPageLabel();
   const valuationsLabel = nextPageLabel();
   const supplementsLabel = nextPageLabel();
   const specPageLabels = Array.from({ length: specPageCount }, () =>
@@ -2114,8 +2151,12 @@ export function ReportPdf({
     <Document title={`Auto Verifi Report ${report.id}`}>
       <CarInsightsIntroLeadPage
         report={report}
-        insights={keyInsights}
         pageLabel={introLeadLabel}
+      />
+      <KeyInsightsPdfPage
+        report={report}
+        insights={keyInsights}
+        pageLabel={keyInsightsLabel}
       />
       <PdfValuationsPage report={report} pageLabel={valuationsLabel} />
       <PdfValuationSupplementsPage

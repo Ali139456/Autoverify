@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Logo";
+import { isSampleReportId } from "@/lib/ppsr-certificate-public";
 import { formatReportDate } from "@/lib/report-design";
 
 export function ReportShell({
+  reportId,
   generatedAt,
   pageLabel,
   reportReference,
@@ -22,6 +24,7 @@ export function ReportShell({
   children: ReactNode;
 }) {
   const shellClass = className ?? "";
+  const showSampleWatermark = isSampleReportId(reportId);
   /** PPSR appendix uses full-bleed register pages (no branded footer band). */
   const pinFooterToSheetBottom = !shellClass.includes("report-shell-ppsr");
   const pinFooterFixedSheet = pinFooterToSheetBottom;
@@ -64,6 +67,11 @@ export function ReportShell({
             : (pageLabel ?? "")}
         </p>
       </footer>
+      {showSampleWatermark ? (
+        <div className="report-sample-watermark" aria-hidden>
+          SAMPLE
+        </div>
+      ) : null}
     </article>
   );
 }

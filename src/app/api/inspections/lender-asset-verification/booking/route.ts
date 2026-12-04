@@ -1,4 +1,4 @@
-import { after, NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { sendContactFormEmail } from "@/lib/email";
 import {
   isLavBookingStoreConfigured,
@@ -9,6 +9,7 @@ import { fulfillLavBooking } from "@/lib/lav/fulfill-booking";
 import { allocateLavBookingRef } from "@/lib/lav/booking-ref";
 import { parseLavBookingBody } from "@/lib/lav/parse-booking-body";
 import { createLavStripeCheckoutSession } from "@/lib/lav/stripe-checkout";
+import type { LavCaptureLink } from "@/lib/lav/types";
 import { LAV_INVOICE_PROMO } from "@/lib/lav/types";
 import { isStripeConfigured } from "@/lib/stripe";
 import {
@@ -16,6 +17,14 @@ import {
   isProductionRuntime,
   readBoundedJson,
 } from "@/lib/security";
+
+function publicCaptureLinks(links: LavCaptureLink[]) {
+  return links.map((link) => ({
+    assetIndex: link.assetIndex,
+    inspectUrl: link.inspectUrl,
+    label: link.label,
+  }));
+}
 
 function formatBookingMessage(payload: Record<string, unknown>): string {
   const assets = Array.isArray(payload.assets) ? payload.assets : [];
@@ -70,20 +79,27 @@ export async function POST(req: NextRequest) {
     );
 
     if (invoiceAccount) {
-      after(async () => {
-        try {
-          await fulfillLavBooking(payload.bookingRef);
-        } catch (err) {
-          console.error("[lav-booking] async fulfill failed:", err);
-          await updateLavBooking(payload.bookingRef, { status: "failed" });
-        }
-      });
-      return NextResponse.json({
-        ok: true,
-        bookingRef: payload.bookingRef,
-        invoiced: true,
-        processing: true,
-      });
+      try {
+        const fulfillment = await fulfillLavBooking(payload.bookingRef);
+        return NextResponse.json({
+          ok: true,
+          bookingRef: payload.bookingRef,
+          invoiced: true,
+          captureLinks: publicCaptureLinks(fulfillment.captureLinks),
+        });
+      } catch (err) {
+        console.error("[lav-booking] invoiced fulfill failed:", err);
+        await updateLavBooking(payload.bookingRef, { status: "failed" }).catch(
+          () => {},
+        );
+        return NextResponse.json(
+          {
+            error:
+              "We saved your booking but could not send confirmation. Please contact us with your reference.",
+          },
+          { status: 503 },
+        );
+      }
     }
 
     if (isStripeConfigured()) {
@@ -111,20 +127,24 @@ export async function POST(req: NextRequest) {
 
     // Local/dev demo mode only.
     await updateLavBooking(payload.bookingRef, { status: "paid" });
-    after(async () => {
-      try {
-        await fulfillLavBooking(payload.bookingRef);
-      } catch (err) {
-        console.error("[lav-booking] async fulfill failed:", err);
-        await updateLavBooking(payload.bookingRef, { status: "failed" });
-      }
-    });
-    return NextResponse.json({
-      ok: true,
-      bookingRef: payload.bookingRef,
-      demo: true,
-      processing: true,
-    });
+    try {
+      const fulfillment = await fulfillLavBooking(payload.bookingRef);
+      return NextResponse.json({
+        ok: true,
+        bookingRef: payload.bookingRef,
+        demo: true,
+        captureLinks: publicCaptureLinks(fulfillment.captureLinks),
+      });
+    } catch (err) {
+      console.error("[lav-booking] demo fulfill failed:", err);
+      await updateLavBooking(payload.bookingRef, { status: "failed" }).catch(
+        () => {},
+      );
+      return NextResponse.json(
+        { error: "Demo fulfillment failed." },
+        { status: 503 },
+      );
+    }
   } catch (err) {
     console.error("[lav-booking]", err);
     return NextResponse.json(

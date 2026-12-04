@@ -185,8 +185,6 @@ export async function fulfillLavBooking(
     invoiceAccount: payload.promoCode === "AVINV",
     digital,
     smsWarnings,
-  }).catch((err) => {
-    console.error("[lav/fulfill] confirmation email failed:", err);
   });
 
   return result;
