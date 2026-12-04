@@ -386,8 +386,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#f1f5f9",
     minHeight: 72,
   },
-  insightCardRideshare: {},
-  insightCardLongCopy: {},
+  insightCardRideshare: { minHeight: 92 },
+  insightCardLongCopy: { minHeight: 88, paddingBottom: 8 },
   insightTop: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -833,6 +833,10 @@ function PdfInsightCard({
 }) {
   const footnote = pdfInsightFootnote(insight);
   const isRideshare = insight.id === "rideshare";
+  const hideStatusBadge =
+    (insight.id === "servicing-guidelines" ||
+      insight.id === "warranty-status") &&
+    !insight.status?.trim();
   return (
           <View
             style={[
@@ -880,15 +884,41 @@ function PdfInsightCard({
                     </Text>
                   ) : null}
                 </View>
+              ) : hideStatusBadge ? (
+                <View style={{ width: "100%", alignItems: "flex-start" }}>
+                  {insight.detail ? (
+                    <Text
+                      style={{
+                        fontSize: PDF_INSIGHT_BODY_SM,
+                        color: RIDE_SHARE_ORANGE,
+                        fontFamily: PDF_SANS,
+                        lineHeight: PDF_INSIGHT_LINE,
+                        textAlign: "left",
+                        width: "100%",
+                      }}
+                    >
+                      {reportInsightCopy(insight.detail)}
+                    </Text>
+                  ) : null}
+                  {footnote ? (
+                    <Text
+                      style={{
+                        marginTop: 4,
+                        fontSize: PDF_INSIGHT_BODY_SM,
+                        color: RIDE_SHARE_ORANGE,
+                        fontFamily: PDF_SANS,
+                        lineHeight: PDF_INSIGHT_LINE,
+                        textAlign: "left",
+                        width: "100%",
+                      }}
+                    >
+                      {reportInsightCopy(footnote)}
+                    </Text>
+                  ) : null}
+                </View>
               ) : (
               <View style={styles.insightStatusRow}>
-                {!(
-                  (insight.id === "servicing-guidelines" ||
-                    insight.id === "warranty-status") &&
-                  !insight.status?.trim()
-                ) ? (
-                  <PdfStatusBadge tone={insight.tone} />
-                ) : null}
+                <PdfStatusBadge tone={insight.tone} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   {insight.status?.trim() ? (
                   <Text style={[styles.insightStatus, toneStyle(insight.tone)]}>
@@ -1915,6 +1945,8 @@ function PdfPhotoGroup({
   photoObjectFit = "cover",
   columnsPerRow = 4,
   showAngleLabels = true,
+  showRecordOnlyFootnote = true,
+  showRecordOnlyTileMarker = true,
 }: {
   title?: string;
   photos: InspectionPhoto[];
@@ -1924,11 +1956,13 @@ function PdfPhotoGroup({
   /** Fixed grid columns so partial rows align with full rows (e.g. 2 additional photos). */
   columnsPerRow?: 2 | 3 | 4;
   showAngleLabels?: boolean;
+  showRecordOnlyFootnote?: boolean;
+  showRecordOnlyTileMarker?: boolean;
 }) {
   if (photos.length === 0) return null;
-  const hasRecordOnlyPhoto = photos.some((photo) =>
-    isRecordOnlyInspectionPhoto(photo.angle),
-  );
+  const hasRecordOnlyPhoto =
+    showRecordOnlyFootnote &&
+    photos.some((photo) => isRecordOnlyInspectionPhoto(photo.angle));
   return (
     <View style={[styles.section, { marginTop: 10 }]}>
       {title ? <Text style={styles.sectionTitle}>{title}</Text> : null}
@@ -1941,10 +1975,12 @@ function PdfPhotoGroup({
             {row.map((photo, i) => {
               const url = resolvePdfImageSrc(getInspectionPhotoUrl(photo));
               const evidenceLines = formatInspectionPhotoEvidenceLines(photo);
-              const baseLabel = formatInspectionPhotoTileLabel(
-                getInspectionAngleLabel(photo.angle),
-                photo.angle,
-              );
+              const baseLabel = showRecordOnlyTileMarker
+                ? formatInspectionPhotoTileLabel(
+                    getInspectionAngleLabel(photo.angle),
+                    photo.angle,
+                  )
+                : getInspectionAngleLabel(photo.angle);
               const label =
                 photo.angle === "front"
                   ? `${baseLabel} (rego visible)`
@@ -2113,6 +2149,8 @@ function InsightsPlusAdditionalPhotosPage({
           photoImageHeight={80}
           photoObjectFit="cover"
           columnsPerRow={4}
+          showRecordOnlyFootnote={false}
+          showRecordOnlyTileMarker={false}
         />
         <PdfGuidedPhotoDisclaimer />
       </View>

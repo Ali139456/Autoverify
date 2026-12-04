@@ -20,15 +20,18 @@ import { chunkWalkaroundPhotosForPrint } from "@/lib/walkaround-photo-layout";
 function PhotoTile({
   photo,
   showAngleLabel = true,
+  showRecordOnlyTileMarker = true,
 }: {
   photo: InspectionPhoto;
   showAngleLabel?: boolean;
+  showRecordOnlyTileMarker?: boolean;
 }) {
   const url = getInspectionPhotoUrl(photo);
   const isFrontRego = photo.angle === "front";
   const tileLabel = formatInspectionPhotoTileLabel(
     getInspectionAngleLabel(photo.angle),
     photo.angle,
+    { recordOnlyMarker: showRecordOnlyTileMarker },
   );
   const imageAlt = showAngleLabel ? tileLabel : "Condition verification photo";
   return (
@@ -69,6 +72,8 @@ function PhotoGroup({
   gridClassName,
   showAngleLabels = true,
   trailing,
+  showRecordOnlyFootnote = true,
+  showRecordOnlyTileMarker = true,
 }: {
   title?: string;
   photos: InspectionPhoto[];
@@ -76,11 +81,13 @@ function PhotoGroup({
   gridClassName?: string;
   showAngleLabels?: boolean;
   trailing?: ReactNode;
+  showRecordOnlyFootnote?: boolean;
+  showRecordOnlyTileMarker?: boolean;
 }) {
   if (photos.length === 0) return null;
-  const hasRecordOnlyPhoto = photos.some((photo) =>
-    isRecordOnlyInspectionPhoto(photo.angle),
-  );
+  const hasRecordOnlyPhoto =
+    showRecordOnlyFootnote &&
+    photos.some((photo) => isRecordOnlyInspectionPhoto(photo.angle));
   return (
     <div className="report-inspection-photos">
       {title ? (
@@ -102,6 +109,7 @@ function PhotoGroup({
             key={`${photo.angle}-${photo.uploadedAt}`}
             photo={photo}
             showAngleLabel={showAngleLabels}
+            showRecordOnlyTileMarker={showRecordOnlyTileMarker}
           />
         ))}
       </div>
@@ -252,6 +260,8 @@ export function InsightsPlusBodyReport({
                 photos={additionalPhotos}
                 note="Keys and Registration paper records from the guided inspection."
                 gridClassName="report-photo-grid report-photo-grid-additional mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3"
+                showRecordOnlyFootnote={false}
+                showRecordOnlyTileMarker={false}
                 trailing={
                   <>
                     <ReportGuidedPhotoDisclaimer className="mt-6" />

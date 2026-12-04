@@ -136,7 +136,7 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
 
       </div>
 
-      <div className="report-insight-card-body mt-0.5 flex min-h-0 flex-1 flex-col">
+      <div className="report-insight-card-body mt-0.5 flex min-h-0 w-full min-w-0 flex-1 flex-col items-stretch">
 
         {insight.lines?.length ? (
           <div className="space-y-1 text-left">
@@ -161,13 +161,19 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
           </div>
         ) : (
           <>
-            <div className="flex items-start gap-1.5">
+            <div
+              className={
+                insightDetailUsesOrange(insight.id) && !insight.status?.trim()
+                  ? "w-full min-w-0"
+                  : "flex w-full min-w-0 items-start gap-1.5"
+              }
+            >
               {!(
                 insightDetailUsesOrange(insight.id) && !insight.status?.trim()
               ) ? (
                 <InsightStatusBadge tone={insight.tone} />
               ) : null}
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-0">
                 {insight.id === "ancap" && !insight.status?.trim() ? (
                   <div className="min-w-0 space-y-1 text-[11px] font-medium leading-snug [hyphens:none]">
                     <p className="text-[#E87722] [overflow-wrap:anywhere]">

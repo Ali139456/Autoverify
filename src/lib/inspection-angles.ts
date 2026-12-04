@@ -13,8 +13,8 @@ export const INSPECTION_ANGLES = [
   { id: "mirror_driver", label: "Driver side mirror" },
   { id: "front_right", label: "Front driver side guard" },
   { id: "roof", label: "Roof" },
-  { id: "wheel_left_front", label: "Wheel and Tyre — Passenger side" },
-  { id: "wheel_left_rear", label: "Wheel and Tyre — Rear passenger" },
+  { id: "wheel_left_front", label: "Front passenger tyre" },
+  { id: "wheel_left_rear", label: "Wheel and Tyre — Rear passenger side" },
   { id: "wheel_right_rear", label: "Wheel and Tyre — Rear driver side" },
   { id: "wheel_right_front", label: "Wheel and Tyre — Front driver side" },
   { id: "vin_plate", label: "VIN identification" },
@@ -219,8 +219,10 @@ export const INSPECTION_RECORD_ONLY_FOOTNOTE_WITH_STAR = `* ${INSPECTION_RECORD_
 export function formatInspectionPhotoTileLabel(
   label: string,
   angle: string,
+  options?: { recordOnlyMarker?: boolean },
 ): string {
-  if (isRecordOnlyInspectionPhoto(angle)) {
+  const showMarker = options?.recordOnlyMarker !== false;
+  if (showMarker && isRecordOnlyInspectionPhoto(angle)) {
     return `${label}*`;
   }
   return label;
