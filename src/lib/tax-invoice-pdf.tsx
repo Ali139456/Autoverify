@@ -77,6 +77,35 @@ function splitGstInclusive(totalCents: number): {
   return { exGstCents, gstCents };
 }
 
+/** Ensures $0 checkouts still show list price + discount (e.g. AVFREE). */
+export function resolveTaxInvoiceLineAmounts(input: {
+  listPriceCents: number | null | undefined;
+  amountPaidCents: number | null | undefined;
+  fallbackListCents: number;
+}): {
+  listPriceCents: number;
+  amountPaidCents: number;
+  discountCents: number;
+} {
+  const fallback = Math.max(0, Math.round(input.fallbackListCents));
+  let list =
+    input.listPriceCents != null && input.listPriceCents > 0
+      ? Math.round(input.listPriceCents)
+      : fallback;
+  let paid =
+    input.amountPaidCents != null
+      ? Math.max(0, Math.round(input.amountPaidCents))
+      : list;
+  if (list <= 0) list = fallback;
+  if (paid === 0 && list < fallback) list = fallback;
+  if (paid > list) list = paid;
+  return {
+    listPriceCents: list,
+    amountPaidCents: paid,
+    discountCents: Math.max(0, list - paid),
+  };
+}
+
 const styles = StyleSheet.create({
   page: {
     padding: 40,
@@ -276,12 +305,16 @@ export function TaxInvoicePdf({
     : "—";
   const vinLine = report.vehicle.vin?.trim() || "—";
   const reportGenerated = formatLongAuDate(new Date(report.createdAt));
-  const discountCents = Math.max(0, listPriceCents - amountPaidCents);
-  const { gstCents } = splitGstInclusive(amountPaidCents);
+  const amounts = resolveTaxInvoiceLineAmounts({
+    listPriceCents,
+    amountPaidCents,
+    fallbackListCents: tierConfig.priceCents,
+  });
+  const { gstCents } = splitGstInclusive(amounts.amountPaidCents);
   const productDescription = tierConfig.name;
   const discountLabel = promoCode?.trim()
-    ? `Promotion discount (${promoCode.trim().toUpperCase()})`
-    : "Promotion discount";
+    ? `Promotion / discount (${promoCode.trim().toUpperCase()})`
+    : "Promotion / discount";
 
   return (
     <Document title={`Tax Invoice ${invoiceNumber}`}>
@@ -348,14 +381,14 @@ export function TaxInvoicePdf({
           <View style={styles.amountRow}>
             <Text style={styles.colDesc}>{productDescription}</Text>
             <Text style={styles.colAmt}>
-              {formatMoney(listPriceCents, currency)}
+              {formatMoney(amounts.listPriceCents, currency)}
             </Text>
           </View>
-          {discountCents > 0 ? (
+          {amounts.discountCents > 0 ? (
             <View style={styles.amountRow}>
               <Text style={styles.colDesc}>{discountLabel}</Text>
               <Text style={styles.colAmt}>
-                {formatMoney(-discountCents, currency)}
+                {formatMoney(-amounts.discountCents, currency)}
               </Text>
             </View>
           ) : null}
@@ -368,7 +401,7 @@ export function TaxInvoicePdf({
               TOTAL PAID (INC. GST)
             </Text>
             <Text style={[styles.colAmt, styles.totalAmt]}>
-              {formatMoney(amountPaidCents, currency)}
+              {formatMoney(amounts.amountPaidCents, currency)}
             </Text>
           </View>
         </View>
@@ -405,12 +438,16 @@ export function PpiTaxInvoicePdf({
     ? `${payload.vehicleRego} (${payload.vehicleState})`
     : "—";
   const vinLine = payload.vehicleVin?.trim() || "—";
-  const discountCents = Math.max(0, listPriceCents - amountPaidCents);
-  const { gstCents } = splitGstInclusive(amountPaidCents);
+  const amounts = resolveTaxInvoiceLineAmounts({
+    listPriceCents,
+    amountPaidCents,
+    fallbackListCents: listPriceCents,
+  });
+  const { gstCents } = splitGstInclusive(amounts.amountPaidCents);
   const promoCode = payload.promoCode?.trim();
   const discountLabel = promoCode
-    ? `Promotion discount (${promoCode.toUpperCase()})`
-    : "Promotion discount";
+    ? `Promotion / discount (${promoCode.toUpperCase()})`
+    : "Promotion / discount";
 
   return (
     <Document title={`Tax Invoice ${invoiceNumber}`}>
@@ -474,14 +511,14 @@ export function PpiTaxInvoicePdf({
           <View style={styles.amountRow}>
             <Text style={styles.colDesc}>{PPI_CUSTOMER_BOOKING_HEADING}</Text>
             <Text style={styles.colAmt}>
-              {formatMoney(listPriceCents, currency)}
+              {formatMoney(amounts.listPriceCents, currency)}
             </Text>
           </View>
-          {discountCents > 0 ? (
+          {amounts.discountCents > 0 ? (
             <View style={styles.amountRow}>
               <Text style={styles.colDesc}>{discountLabel}</Text>
               <Text style={styles.colAmt}>
-                {formatMoney(-discountCents, currency)}
+                {formatMoney(-amounts.discountCents, currency)}
               </Text>
             </View>
           ) : null}
@@ -494,7 +531,7 @@ export function PpiTaxInvoicePdf({
               TOTAL PAID (INC. GST)
             </Text>
             <Text style={[styles.colAmt, styles.totalAmt]}>
-              {formatMoney(amountPaidCents, currency)}
+              {formatMoney(amounts.amountPaidCents, currency)}
             </Text>
           </View>
         </View>

@@ -16,8 +16,12 @@ export async function generateTaxInvoicePdfBuffer(
 ): Promise<Buffer> {
   const tier = resolveReportTier(report.tier);
   const tierConfig = getReportTierConfig(tier);
-  const listPriceCents = ctx.listPriceCents ?? tierConfig.priceCents;
-  const amountPaidCents = ctx.amountPaidCents ?? listPriceCents;
+  const listPriceCents =
+    ctx.listPriceCents != null && ctx.listPriceCents > 0
+      ? ctx.listPriceCents
+      : tierConfig.priceCents;
+  const amountPaidCents =
+    ctx.amountPaidCents != null ? ctx.amountPaidCents : listPriceCents;
   const invoiceNumber =
     ctx.invoiceNumber?.trim() || defaultInvoiceNumber(report);
   const invoiceDate = ctx.paidAt ?? new Date(report.createdAt);

@@ -44,9 +44,10 @@ export async function buildPurchaseEmailContextFromSession(
     invoicePdfUrl: invoice?.invoice_pdf ?? null,
     invoiceNumber: invoice?.number ?? null,
     amountPaidCents,
-    listPriceCents: Number.isFinite(listPriceFromMeta)
-      ? listPriceFromMeta
-      : null,
+    listPriceCents:
+      Number.isFinite(listPriceFromMeta) && listPriceFromMeta > 0
+        ? listPriceFromMeta
+        : null,
     promoCode,
     currency: session.currency ?? invoice?.currency ?? "aud",
     paidAt: invoice?.status_transitions?.paid_at
