@@ -6,7 +6,7 @@ import { createPrePurchaseStripeCheckoutSession } from "@/lib/pre-purchase/strip
 import type { PrePurchaseBookingPayload } from "@/lib/pre-purchase/types";
 import { sendPrePurchaseCustomerConfirmationEmail } from "@/lib/pre-purchase/confirmation-email";
 import { savePpiBooking } from "@/lib/pre-purchase/booking-store";
-import { getBaseUrl, isStripeConfigured } from "@/lib/stripe";
+import { isStripeConfigured } from "@/lib/stripe";
 import { guardBrowserPost, readBoundedJson } from "@/lib/security";
 
 export async function POST(req: NextRequest) {
@@ -42,11 +42,10 @@ export async function POST(req: NextRequest) {
       }).catch((err) => {
         console.error("[ppi-booking] request ack email failed:", err);
       });
-      const baseUrl = getBaseUrl();
       return NextResponse.json({
         ok: true,
         bookingRef: payload.bookingRef,
-        successUrl: `${baseUrl}/inspections/pre-purchase/booking/success?ref=${encodeURIComponent(payload.bookingRef)}&requested=1`,
+        successUrl: `/inspections/pre-purchase/booking/success?ref=${encodeURIComponent(payload.bookingRef)}&requested=1`,
       });
     }
 
@@ -59,11 +58,10 @@ export async function POST(req: NextRequest) {
       await sendPrePurchaseCustomerConfirmationEmail(payload).catch((err) => {
         console.error("[ppi-booking] customer email failed:", err);
       });
-      const baseUrl = getBaseUrl();
       return NextResponse.json({
         ok: true,
         bookingRef: payload.bookingRef,
-        successUrl: `${baseUrl}/inspections/pre-purchase/booking/success?ref=${encodeURIComponent(payload.bookingRef)}`,
+        successUrl: `/inspections/pre-purchase/booking/success?ref=${encodeURIComponent(payload.bookingRef)}`,
       });
     }
 

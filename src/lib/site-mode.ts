@@ -1,5 +1,5 @@
-/** While coming soon (no preview cookie): only essentials — full site via /preview login. */
-const PUBLIC_PATHS: string[] = [];
+/** While coming soon (no preview cookie): customer-facing inspection flows stay reachable. */
+const PUBLIC_PATHS: string[] = ["/vehicleinspections"];
 
 const LIVE_HOSTS = new Set(["autoverifi.com.au", "www.autoverifi.com.au"]);
 
@@ -53,6 +53,7 @@ function isCustomerJourneyPath(pathname: string): boolean {
   return (
     pathname.startsWith("/report/") ||
     pathname.startsWith("/inspect/") ||
+    pathname.startsWith("/inspections/") ||
     pathname.startsWith("/api/report/") ||
     pathname.startsWith("/api/inspections/") ||
     pathname === "/checkout/success"
