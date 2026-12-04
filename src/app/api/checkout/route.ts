@@ -9,6 +9,7 @@ import {
 } from "@/lib/pricing";
 import { applyPercentDiscount, lookupPromoCode } from "@/lib/promo-codes";
 import { sendPurchaseConfirmationEmail } from "@/lib/email";
+import { ensureInsightsPlusInspectionAfterPayment } from "@/lib/inspection-start-service";
 import { generateReportId, saveReport } from "@/lib/store";
 import {
   getBaseUrl,
@@ -180,6 +181,7 @@ export async function POST(req: NextRequest) {
     if (!isStripeConfigured()) {
       report.status = "paid";
       await saveReport(report);
+      await ensureInsightsPlusInspectionAfterPayment(reportId);
       return NextResponse.json({ url: `/report/${reportId}`, demo: true });
     }
 
@@ -200,6 +202,7 @@ export async function POST(req: NextRequest) {
           },
         }).catch(() => null);
       }
+      await ensureInsightsPlusInspectionAfterPayment(reportId);
       return NextResponse.json({ url: `/report/${reportId}` });
     }
 

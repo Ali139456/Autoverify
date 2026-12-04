@@ -12,6 +12,7 @@ import {
   updateLavBooking,
 } from "@/lib/lav/booking-store";
 import { getStripe } from "@/lib/stripe";
+import { ensureInsightsPlusInspectionAfterPayment } from "@/lib/inspection-start-service";
 import { getReport, updateReport } from "@/lib/store";
 import { guardRateLimit, isProductionRuntime, secureJson } from "@/lib/security";
 
@@ -138,6 +139,9 @@ export async function POST(req: NextRequest) {
         await sendPurchaseConfirmationEmail(report, email, {
           stripeSessionId: session.id,
         }).catch(() => null);
+      }
+      if (report) {
+        await ensureInsightsPlusInspectionAfterPayment(reportId);
       }
     }
   }

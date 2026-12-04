@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { sendPurchaseConfirmationEmail } from "@/lib/email";
+import { ensureInsightsPlusInspectionAfterPayment } from "@/lib/inspection-start-service";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import { getReport, updateReport } from "@/lib/store";
 
@@ -36,6 +37,7 @@ export default async function CheckoutSuccessPage({
             stripeSessionId: sessionId,
           }).catch(() => null);
         }
+        await ensureInsightsPlusInspectionAfterPayment(reportId);
       }
     }
     if (report) {

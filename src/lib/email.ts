@@ -202,10 +202,9 @@ export async function sendInspectionDamageFollowUpEmail(
 ): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
-    console.warn(
-      "[email] RESEND_API_KEY not set — skipping damage follow-up email.",
+    throw new Error(
+      "RESEND_API_KEY not set — cannot send inspection report email.",
     );
-    return;
   }
 
   const from =
@@ -219,6 +218,7 @@ export async function sendInspectionDamageFollowUpEmail(
   const damageReady = Boolean(
     report.damageAnalysisCompletedAt || report.damage,
   );
+  const photosOnlyReady = !damageReady && !report.lavContext;
   const isLav = Boolean(report.lavContext);
   const lavDigitalSelfInspection =
     report.lavContext?.inspectionType === "digital";
@@ -227,7 +227,9 @@ export async function sendInspectionDamageFollowUpEmail(
     ? lavDigitalSelfInspection
       ? `${LAV_DIGITAL_SELF_INSPECTION_EMAIL_HEADING} — ${vehicleLabel}${regoSuffix}`
       : `Your lender asset verification report is ready — ${vehicleLabel}${regoSuffix}`
-    : `AI condition assessment processed — ${vehicleLabel}${regoSuffix}`;
+    : photosOnlyReady
+      ? `Inspection photos received — updated report ready — ${vehicleLabel}${regoSuffix}`
+      : `AI condition assessment processed — ${vehicleLabel}${regoSuffix}`;
 
   const html = buildInspectionDamageFollowUpEmailHtml({
     isLav,
