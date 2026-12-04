@@ -1323,8 +1323,83 @@ function KeyInsightsPdfPage({
       <View style={styles.bodyCompact}>
         <Text style={styles.title}>Key Insights</Text>
         <PdfInsightGrid insights={insights} />
+        <PdfPresentValueSection report={report} />
       </View>
     </PdfPageShell>
+  );
+}
+
+function PdfPresentValueSection({ report }: { report: VehicleReport }) {
+  const valuation = resolveValuation(report);
+  const valuationNote = presentValuationNote(report);
+
+  return (
+    <View style={[styles.section, { marginTop: 8 }]}>
+      <Text style={styles.sectionTitle}>Present Value — Market Valuation</Text>
+      <View style={styles.valRow}>
+        {[
+          ["Trade-in", valuation.tradeLow, valuation.tradeHigh],
+          ["Private sale", valuation.privateLow, valuation.privateHigh],
+          ["Dealer retail", valuation.retailLow, valuation.retailHigh],
+        ].map(([label, low, high]) => (
+          <View key={label as string} style={styles.valBox}>
+            <Text style={styles.valLabel}>{label}</Text>
+            <Text style={styles.valAmount}>
+              {money(low as number)} – {money(high as number)}
+            </Text>
+          </View>
+        ))}
+      </View>
+      {valuationNote ? (
+        <Text style={{ fontSize: 7, color: GREY, marginTop: 4, lineHeight: 1.35 }}>
+          {valuationNote}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+function PdfFutureValueSection({
+  report,
+}: {
+  report: VehicleReport;
+}) {
+  const futureValue = resolveFutureValue(report);
+  const futureHorizons = [
+    { label: "Today", years: 0 },
+    { label: "+1 year", years: 1 },
+    { label: "+3 years", years: 3 },
+    { label: "+5 years", years: 5 },
+  ];
+
+  return (
+    <View style={[styles.section, { marginTop: 10 }]}>
+      <Text style={styles.sectionTitle}>Future Value Forecast</Text>
+      <Text style={{ fontSize: 7, color: GREY, marginTop: 2 }}>
+        Based on {futureValue.yearlyKms.toLocaleString()} km per year
+      </Text>
+      <Text style={{ fontSize: 7, color: GREY, marginTop: 4, lineHeight: 1.35 }}>
+        {futureValueForecastNote(report)}
+      </Text>
+      <View style={styles.valRow}>
+        {futureHorizons.map(({ label, years }) => {
+          const point = getFutureValueAtYears(futureValue, years);
+          return (
+            <View key={label} style={styles.valBox}>
+              <Text style={styles.valLabel}>{label}</Text>
+              <Text style={styles.valAmount}>
+                {point ? money(point.value) : "—"}
+              </Text>
+              {point ? (
+                <Text style={{ fontSize: 7, color: GREY, marginTop: 2 }}>
+                  {point.odometer.toLocaleString()} km
+                </Text>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
@@ -1335,78 +1410,11 @@ function PdfPresentAndFutureValuations({
   report: VehicleReport;
   showFutureValue: boolean;
 }) {
-  const valuation = resolveValuation(report);
-  const futureValue = resolveFutureValue(report);
-  const valuationNote = presentValuationNote(report);
-  const futureHorizons = [
-    { label: "Today", years: 0 },
-    { label: "+1 year", years: 1 },
-    { label: "+3 years", years: 3 },
-    { label: "+5 years", years: 5 },
-  ];
-
   return (
     <>
-      <View style={[styles.section, { marginTop: 4 }]}>
-        <Text style={styles.sectionTitle}>Present Value — Market Valuation</Text>
-        <View style={styles.valRow}>
-          {[
-            ["Trade-in", valuation.tradeLow, valuation.tradeHigh],
-            ["Private sale", valuation.privateLow, valuation.privateHigh],
-            ["Dealer retail", valuation.retailLow, valuation.retailHigh],
-          ].map(([label, low, high]) => (
-            <View key={label as string} style={styles.valBox}>
-              <Text style={styles.valLabel}>{label}</Text>
-              <Text style={styles.valAmount}>
-                {money(low as number)} – {money(high as number)}
-              </Text>
-            </View>
-          ))}
-        </View>
-        {valuationNote ? (
-          <Text style={{ fontSize: 7, color: GREY, marginTop: 4, lineHeight: 1.35 }}>
-            {valuationNote}
-          </Text>
-        ) : null}
-      </View>
-
       {showFutureValue ? (
-        <View style={[styles.section, { marginTop: 10 }]}>
-          <Text style={styles.sectionTitle}>Future Value Forecast</Text>
-          <Text style={{ fontSize: 7, color: GREY, marginTop: 2 }}>
-            Based on {futureValue.yearlyKms.toLocaleString()} km per year
-          </Text>
-          <Text style={{ fontSize: 7, color: GREY, marginTop: 4, lineHeight: 1.35 }}>
-            {futureValueForecastNote(report)}
-          </Text>
-          <View style={styles.valRow}>
-            {futureHorizons.map(({ label, years }) => {
-              const point = getFutureValueAtYears(futureValue, years);
-              return (
-                <View key={label} style={styles.valBox}>
-                  <Text style={styles.valLabel}>{label}</Text>
-                  <Text style={styles.valAmount}>
-                    {point ? money(point.value) : "—"}
-                  </Text>
-                  {point ? (
-                    <Text
-                      style={{
-                        fontSize: PDF_REPORT_METRIC,
-                        color: GREY,
-                        marginTop: 2,
-                        fontFamily: PDF_SANS,
-                      }}
-                    >
-                      {point.odometer.toLocaleString()} km
-                    </Text>
-                  ) : null}
-                </View>
-              );
-            })}
-          </View>
-        </View>
+        <PdfFutureValueSection report={report} />
       ) : null}
-
     </>
   );
 }

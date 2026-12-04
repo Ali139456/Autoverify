@@ -14,8 +14,7 @@ import { HeroCheckLead } from "@/components/HeroCheckLead";
 import { ScrollToCheckOnHash } from "@/components/ScrollToCheckOnHash";
 import { Reveal } from "@/components/Reveal";
 import { HowItWorksSection } from "@/components/HowItWorksSection";
-import { HomeSolutionsOnDemand } from "@/components/HomeSolutionsOnDemand";
-import type { SolutionTab } from "@/content/solutions-hub";
+import { HomeSolutionsHashRedirect } from "@/components/HomeSolutionsHashRedirect";
 
 const INSIGHT_PILLARS = [
   {
@@ -105,11 +104,7 @@ const FEATURE_ITEMS = INSIGHT_PILLARS.flatMap((pillar) =>
   pillar.items.map((item) => item),
 );
 
-export function HomePage({
-  solutionsTab,
-}: {
-  solutionsTab?: SolutionTab;
-} = {}) {
+export function HomePage() {
   return (
     <>
       <section
@@ -118,6 +113,7 @@ export function HomePage({
       >
         <ScrollToCheckOnHash />
       <HomeAboutHashRedirect />
+      <HomeSolutionsHashRedirect />
         <div className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-accent-500/15 blur-[140px]" />
 
         <div className="av-site-container relative pb-8 pt-8 sm:pb-10 sm:pt-14 lg:pb-12 lg:pt-20">
@@ -193,14 +189,12 @@ export function HomePage({
             </p>
           </Reveal>
           <Reveal delay={150} className="mt-8 w-full min-w-0 sm:mt-12">
-            <PricingTierCards showHeading={false} />
+            <PricingTierCards showHeading={false} homeMarketingHighlights />
           </Reveal>
         </div>
       </section>
 
       <HowItWorksSection />
-
-      <HomeSolutionsOnDemand initialTab={solutionsTab} />
 
       <section id="faq" className="scroll-mt-24 bg-white py-12 dark:bg-ink-950 sm:py-16 lg:py-20">
         <div className="av-site-container">

@@ -151,6 +151,19 @@ export const BUSINESS_OFFERINGS: SolutionOfferingCard[] = [
       "Fleet Remarketing Intelligence",
     ],
   },
+  {
+    id: "government",
+    title: "Government",
+    description:
+      "Vehicle asset intelligence and fleet condition assessments for government agencies.",
+    bullets: [
+      "Vehicle Condition Assessments",
+      "Current and Future Valuation Insights",
+      "Remaining Useful Life Predictions",
+      "Fleet Data Analytics and Reporting",
+      "Vehicle Defect Detection",
+    ],
+  },
 ];
 
 export const INTEGRATIONS_CONTENT = {
@@ -167,9 +180,18 @@ export function isSolutionTab(slug: string): slug is SolutionTab {
   return slug === "consumer" || slug === "business" || slug === "integrations";
 }
 
-/** Homepage `#solutions` section deep links (navbar + legacy redirects). */
+export function solutionPagePath(tab: SolutionTab): string {
+  return `/solutions/${tab}`;
+}
+
+/** Navbar Solutions menu + in-app links. */
 export function solutionSectionHref(tab: SolutionTab): string {
-  return `/#solutions-${tab}`;
+  return solutionPagePath(tab);
+}
+
+export function parseSolutionTabFromPathname(pathname: string): SolutionTab | null {
+  const match = pathname.match(/^\/solutions\/(consumer|business|integrations)\/?$/);
+  return match ? (match[1] as SolutionTab) : null;
 }
 
 export function parseSolutionTabFromHash(hash: string): SolutionTab | null {

@@ -287,7 +287,7 @@ export function PrePurchaseBookingForm({
           />
         </label>
 
-        <label className="block">
+        <label className={`block ${national ? "sm:col-span-2" : ""}`}>
           <span className={labelClass}>Listing link (optional)</span>
           <input
             name="listingUrl"
@@ -297,24 +297,15 @@ export function PrePurchaseBookingForm({
             className={fieldClass}
           />
         </label>
-
-        <label className="block">
-          <span className={labelClass}>Preferred date (optional)</span>
-          <input
-            name="preferredDate"
-            type="date"
-            className={`${fieldClass}${dark ? " ppi-date-dark" : ""}`}
-          />
-        </label>
       </div>
 
       {national ? (
-        <fieldset className="space-y-4 rounded-xl border border-white/10 bg-black/20 p-4 sm:p-5">
-          <legend
-            className={`px-1 text-sm font-bold ${dark ? "text-white" : "text-slate-900 dark:text-white"}`}
+        <section className="space-y-4 rounded-xl border border-white/10 bg-black/20 p-4 pt-5 sm:p-5">
+          <h3
+            className={`text-sm font-bold leading-snug ${dark ? "text-white" : "text-slate-900 dark:text-white"}`}
           >
             Contact details of Vehicle owner
-          </legend>
+          </h3>
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="block sm:col-span-2 sm:max-w-md">
               <span className={labelClass}>Name</span>
@@ -347,7 +338,7 @@ export function PrePurchaseBookingForm({
               />
             </label>
           </div>
-        </fieldset>
+        </section>
       ) : null}
 
       <label className="block">
@@ -360,8 +351,7 @@ export function PrePurchaseBookingForm({
         />
       </label>
 
-      {/* Promo codes (e.g. AVFREE) stay server-side; not shown on national PPI booking. */}
-      {!requestFlow && !national ? (
+      {!requestFlow ? (
         <label className="block sm:max-w-md">
           <span className={labelClass}>Discount code (optional)</span>
           <input

@@ -1,5 +1,7 @@
 import {
   parseSolutionTabFromHash,
+  parseSolutionTabFromPathname,
+  solutionPagePath,
   type SolutionTab,
 } from "@/content/solutions-hub";
 
@@ -9,30 +11,21 @@ export function scrollToSolutionsSection(behavior: ScrollBehavior = "smooth") {
   el.scrollIntoView({ behavior, block: "start" });
 }
 
-/** Navbar / in-page: open homepage Solutions block on the given tab. */
+/** @deprecated Prefer `Link` to `/solutions/{tab}`. Kept for any legacy callers. */
 export function navigateToSolutionsTab(tab: SolutionTab) {
-  const hash = `#solutions-${tab}`;
-
-  if (window.location.pathname !== "/") {
-    window.location.assign(`/${hash}`);
-    return;
-  }
-
-  if (window.location.hash !== hash) {
-    window.location.hash = hash;
-  }
-
-  requestAnimationFrame(() => scrollToSolutionsSection());
+  window.location.assign(solutionPagePath(tab));
 }
 
-export function navigateToSolutionsNavHref(href: string, pathname: string) {
-  const tab = parseSolutionTabFromHash(href.replace(/^\//, ""));
-  if (!tab) return false;
-
-  if (pathname !== "/") {
+/** Returns false so Next.js `Link` handles `/solutions/*` navigation. */
+export function navigateToSolutionsNavHref(href: string, pathname: string): boolean {
+  void parseSolutionTabFromHash(href.replace(/^\//, ""));
+  void pathname;
+  if (href.startsWith("/solutions/")) {
     return false;
   }
+  return false;
+}
 
-  navigateToSolutionsTab(tab);
-  return true;
+export function isSolutionsPath(pathname: string): boolean {
+  return parseSolutionTabFromPathname(pathname) !== null;
 }

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { ComingSoon } from "@/components/ComingSoon";
 import { HomePage } from "@/components/HomePage";
-import { isSolutionTab } from "@/content/solutions-hub";
+import { isSolutionTab, solutionPagePath } from "@/content/solutions-hub";
 import { shouldShowComingSoonPage } from "@/lib/site-mode";
+import { redirect } from "next/navigation";
 import { hasPreviewAccess, PREVIEW_COOKIE_NAME } from "@/lib/site-preview";
 
 export const dynamic = "force-dynamic";
@@ -46,8 +47,9 @@ export default async function Page({ searchParams }: PageProps) {
   }
 
   const { solutions } = await searchParams;
-  const solutionsTab =
-    solutions && isSolutionTab(solutions) ? solutions : undefined;
+  if (solutions && isSolutionTab(solutions)) {
+    redirect(solutionPagePath(solutions));
+  }
 
-  return <HomePage solutionsTab={solutionsTab} />;
+  return <HomePage />;
 }

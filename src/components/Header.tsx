@@ -10,11 +10,9 @@ import { INSPECTION_MENU_ITEMS } from "@/lib/inspection-menu";
 import {
   isNavDropdown,
   MAIN_NAV,
-  SOLUTIONS_MENU,
   type NavDropdown,
   type NavLinkItem,
 } from "@/lib/main-nav";
-import { navigateToSolutionsNavHref } from "@/lib/scroll-to-solutions";
 
 const INSPECTION_PAGE_LINKS = [
   { href: "#services", label: "Services" },
@@ -65,6 +63,9 @@ function navDropdownIsActive(
     if (item.href === pathname) return true;
     if (pathname === "/" && item.href.startsWith("/#")) {
       return item.href === `/${locationHash}`;
+    }
+    if (item.href.startsWith("/solutions/")) {
+      return pathname === item.href;
     }
     return false;
   });
@@ -123,13 +124,7 @@ function NavDropdownMenu({
             <Link
               key={item.href}
               href={item.href}
-              onClick={(event) => {
-                if (
-                  menu.id === SOLUTIONS_MENU.id &&
-                  navigateToSolutionsNavHref(item.href, pathname)
-                ) {
-                  event.preventDefault();
-                }
+              onClick={() => {
                 setOpen(false);
                 onNavigate?.();
               }}
@@ -341,13 +336,7 @@ function HeaderMobileMenu({
                         <Link
                           key={item.href}
                           href={item.href}
-                          onClick={(event) => {
-                            if (
-                              entry.id === SOLUTIONS_MENU.id &&
-                              navigateToSolutionsNavHref(item.href, pathname)
-                            ) {
-                              event.preventDefault();
-                            }
+                          onClick={() => {
                             setOpen(false);
                           }}
                           className={mobileNavLinkClass}

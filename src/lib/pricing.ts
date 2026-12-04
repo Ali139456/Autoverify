@@ -15,6 +15,8 @@ export type ReportTierConfig = {
   tagline: string;
   taglineAccent?: string;
   highlights: TierHighlight[];
+  /** Shorter list for homepage tier cards (optional). */
+  homeMarketingHighlights?: TierHighlight[];
 };
 
 export const INSIGHTS_PRICE_CENTS = Number(
@@ -54,6 +56,15 @@ export const REPORT_TIERS: Record<ReportTier, ReportTierConfig> = {
       "Warranty Status",
       "Servicing guidelines",
       "ANCAP ratings review",
+      "P plate legal status review",
+      "Ride share eligibility",
+    ],
+    /** Homepage Advantage cards — detail items stay on the report only. */
+    homeMarketingHighlights: [
+      "PPSR, finance, write-off and stolen vehicle check",
+      "Full vehicle specs validating factory fitted and optional features",
+      "Live market insights and Retail vs Trade in Valuation",
+      "Odometer history",
       "P plate legal status review",
       "Ride share eligibility",
     ],

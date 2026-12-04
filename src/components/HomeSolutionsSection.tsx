@@ -1,25 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Reveal } from "@/components/Reveal";
 import {
   SolutionsTabContent,
   SolutionsTabNav,
 } from "@/components/solutions/solution-shared";
 import {
-  isSolutionTab,
-  parseSolutionTabFromHash,
+  parseSolutionTabFromPathname,
+  solutionPagePath,
   type SolutionTab,
 } from "@/content/solutions-hub";
-import { scrollToSolutionsSection } from "@/lib/scroll-to-solutions";
 
-function tabFromLocation(): SolutionTab | null {
-  if (typeof window === "undefined") return null;
-  const fromHash = parseSolutionTabFromHash(window.location.hash);
-  if (fromHash) return fromHash;
-  const query = new URLSearchParams(window.location.search).get("solutions");
-  if (query && isSolutionTab(query)) return query;
-  return null;
+function tabFromPathname(pathname: string): SolutionTab | null {
+  return parseSolutionTabFromPathname(pathname);
 }
 
 export function HomeSolutionsSection({
@@ -27,39 +22,32 @@ export function HomeSolutionsSection({
 }: {
   initialTab?: SolutionTab;
 }) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<SolutionTab>(
-    initialTab ?? "consumer",
+    initialTab ?? tabFromPathname(pathname) ?? "consumer",
   );
 
-  const syncFromUrl = useCallback((scroll: boolean) => {
-    const tab = tabFromLocation();
+  const syncFromUrl = useCallback(() => {
+    const tab = tabFromPathname(pathname);
     if (tab) {
       setActiveTab(tab);
-      if (!window.location.hash) {
-        window.history.replaceState(null, "", `/#solutions-${tab}`);
-      }
     }
-    if (scroll && tab) {
-      requestAnimationFrame(() => scrollToSolutionsSection());
-    }
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
-    syncFromUrl(true);
-    const onHashChange = () => syncFromUrl(true);
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    syncFromUrl();
   }, [syncFromUrl]);
 
   useEffect(() => {
-    if (!initialTab) return;
-    setActiveTab(initialTab);
-    requestAnimationFrame(() => scrollToSolutionsSection());
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
   }, [initialTab]);
 
   const handleTabChange = (tab: SolutionTab) => {
     setActiveTab(tab);
-    window.history.replaceState(null, "", `/#solutions-${tab}`);
+    router.push(solutionPagePath(tab));
   };
 
   return (

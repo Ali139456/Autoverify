@@ -46,6 +46,7 @@ import { ReportShell } from "./ReportShell";
 
 import { ReportValuationSupplements } from "./ReportValuationSupplements";
 import { UpgradeToInsightsPlusButton } from "./UpgradeToInsightsPlusButton";
+import { ReportPresentValueSection } from "./ReportPresentValueSection";
 import { VehicleHeroImage } from "./VehicleHeroImage";
 function StatusIcon({
 
@@ -382,6 +383,7 @@ export function CarInsightsReport({
           <div className="report-body space-y-8">
             {overviewBody}
             {keyInsightsBody}
+            <ReportPresentValueSection report={report} />
             {upgradeBlock}
           </div>
         </ReportShell>

@@ -14,6 +14,7 @@ import {
   Smartphone,
   Store,
   Tag,
+  University,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -43,6 +44,7 @@ export const BUSINESS_ICONS: Record<string, LucideIcon> = {
   "car-rental": KeyRound,
   "car-share": Gauge,
   fmo: Building2,
+  government: University,
 };
 
 export function enquireHref(title: string) {

@@ -17,6 +17,8 @@ type PricingTierCardsProps = {
   state?: string;
   isVin?: boolean;
   showHeading?: boolean;
+  /** Use shorter homepage marketing bullets where configured (e.g. Insights tier). */
+  homeMarketingHighlights?: boolean;
   /** When set, tier cards select a plan instead of paying inline. */
   onSelectTier?: (tier: ReportTier) => void;
   selectedTier?: ReportTier | null;
@@ -28,6 +30,7 @@ export function PricingTierCards({
   state,
   isVin = false,
   showHeading = true,
+  homeMarketingHighlights = false,
   onSelectTier,
   selectedTier = null,
 }: PricingTierCardsProps) {
@@ -56,6 +59,7 @@ export function PricingTierCards({
               state={state}
               isVin={isVin}
               checkoutReady={checkoutReady}
+              homeMarketingHighlights={homeMarketingHighlights}
               onSelectTier={onSelectTier}
               selectedTier={selectedTier}
               compact
@@ -97,6 +101,7 @@ function TierCard({
   checkoutReady,
   onSelectTier,
   selectedTier,
+  homeMarketingHighlights = false,
   compact = false,
 }: {
   tier: ReportTier;
@@ -104,11 +109,16 @@ function TierCard({
   state?: string;
   isVin?: boolean;
   checkoutReady: boolean;
+  homeMarketingHighlights?: boolean;
   onSelectTier?: (tier: ReportTier) => void;
   selectedTier?: ReportTier | null;
   compact?: boolean;
 }) {
   const config = getReportTierConfig(tier);
+  const highlightItems =
+    homeMarketingHighlights && config.homeMarketingHighlights
+      ? config.homeMarketingHighlights
+      : config.highlights;
   const isPlus = tier === "insights_plus";
   const isSelected = selectedTier === tier;
   const cardShell = compact
@@ -181,7 +191,7 @@ function TierCard({
             : "mt-5 space-y-2.5 text-sm"
         }`}
       >
-        {config.highlights.map((item) => {
+        {highlightItems.map((item) => {
           const text = typeof item === "string" ? item : item.text;
           const accent = typeof item === "object" && item.accent;
           return (

@@ -23,6 +23,31 @@
     });
 
     document.querySelectorAll("p").forEach((p) => {
+      if ((p.textContent || "").trim() === "Enterprise") {
+        p.textContent = "Enterprise/Government";
+        p.style.fontSize = "17px";
+        p.style.maxWidth = "280px";
+      }
+    });
+
+    const insurersCopy =
+      "Pre-policy Day 1 condition verification + continuous vehicle intelligence during and at renewal";
+    document.querySelectorAll("p").forEach((p) => {
+      const t = (p.textContent || "").trim();
+      if (
+        /pre-policy day 1 condition verification \+ claims damage assessment/i.test(
+          t,
+        )
+      ) {
+        p.textContent = insurersCopy;
+        p.style.width = "228px";
+        p.style.maxWidth = "228px";
+        p.style.fontSize = "14px";
+        p.style.lineHeight = "1.32";
+      }
+    });
+
+    document.querySelectorAll("p").forEach((p) => {
       const style = p.getAttribute("style") || "";
       if (!style.includes("top: 1040px")) return;
       const text = (p.textContent || "").trim();
