@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchPpsrCertificateBuffer } from "@/lib/ppsr-certificate";
-import { getReport } from "@/lib/store";
+import { resolvePpsrCertificateBuffer } from "@/lib/ppsr-certificate";
+import { getReport, updateReport } from "@/lib/store";
 import {
   isAutoVerifiReportId,
   parseReportIdFromRouteParam,
@@ -32,21 +32,32 @@ export async function GET(
     );
   }
 
-  const certificateUrl = report.registration.ppsrCertificateUrl?.trim();
-  if (!certificateUrl) {
+  const resolved = await resolvePpsrCertificateBuffer(report);
+  if (!resolved) {
+    const hadUrl = Boolean(report.registration.ppsrCertificateUrl?.trim());
     return NextResponse.json(
-      { error: "No PPSR certificate is available for this report." },
-      { status: 404 },
+      {
+        error: hadUrl
+          ? "Unable to retrieve the PPSR certificate."
+          : "No PPSR certificate is available for this report.",
+      },
+      { status: hadUrl ? 502 : 404 },
     );
   }
 
-  const buffer = await fetchPpsrCertificateBuffer(certificateUrl);
-  if (!buffer) {
-    return NextResponse.json(
-      { error: "Unable to retrieve the PPSR certificate." },
-      { status: 502 },
-    );
+  if (
+    resolved.certificateUrl &&
+    resolved.certificateUrl !== report.registration.ppsrCertificateUrl?.trim()
+  ) {
+    await updateReport(id, {
+      registration: {
+        ...report.registration,
+        ppsrCertificateUrl: resolved.certificateUrl,
+      },
+    });
   }
+
+  const buffer = resolved.buffer;
 
   const identifier = report.vehicle.rego || report.vehicle.vin || report.id;
 

@@ -63,15 +63,36 @@ export async function mergePdfBuffers(
   return Buffer.from(await merged.save());
 }
 
+/** Tries stored URL, then a fresh AutoGrab generate when fetch fails (signed URLs expire). */
+export async function resolvePpsrCertificateBuffer(
+  report: VehicleReport,
+): Promise<{ buffer: Buffer; certificateUrl?: string } | null> {
+  if (isSampleReportId(report.id)) {
+    const buffer = await generateSamplePpsrPdfBuffer(report);
+    return buffer ? { buffer } : null;
+  }
+
+  const stored = report.registration.ppsrCertificateUrl?.trim() ?? "";
+  if (stored) {
+    const buffer = await fetchPpsrCertificateBuffer(stored);
+    if (buffer) return { buffer };
+  }
+
+  const { refreshPpsrCertificateSummary } = await import("./autograb");
+  const refreshed = await refreshPpsrCertificateSummary(report.vehicle);
+  const freshUrl = refreshed?.certificateUrl?.trim() ?? "";
+  if (!freshUrl || freshUrl === stored) return null;
+
+  const buffer = await fetchPpsrCertificateBuffer(freshUrl);
+  if (!buffer) return null;
+  return { buffer, certificateUrl: freshUrl };
+}
+
 export async function fetchPpsrCertificateForReport(
   report: VehicleReport,
 ): Promise<Buffer | null> {
-  if (isSampleReportId(report.id)) {
-    return generateSamplePpsrPdfBuffer(report);
-  }
-  const url = report.registration.ppsrCertificateUrl?.trim();
-  if (!url) return null;
-  return fetchPpsrCertificateBuffer(url);
+  const resolved = await resolvePpsrCertificateBuffer(report);
+  return resolved?.buffer ?? null;
 }
 
 /** Purchase email: refresh PPSR from AutoGrab when the stored certificate URL is missing. */
@@ -82,13 +103,6 @@ export async function fetchPpsrCertificateForPurchaseEmail(
     return generateSamplePpsrPdfBuffer(report);
   }
 
-  let certificateUrl = report.registration.ppsrCertificateUrl?.trim() ?? "";
-  if (!certificateUrl) {
-    const { refreshPpsrCertificateSummary } = await import("./autograb");
-    const refreshed = await refreshPpsrCertificateSummary(report.vehicle);
-    certificateUrl = refreshed?.certificateUrl?.trim() ?? "";
-  }
-
-  if (!certificateUrl) return null;
-  return fetchPpsrCertificateBuffer(certificateUrl);
+  const resolved = await resolvePpsrCertificateBuffer(report);
+  return resolved?.buffer ?? null;
 }
