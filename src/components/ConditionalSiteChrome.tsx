@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { isSolutionsPath } from "@/lib/scroll-to-solutions";
+
 export function ConditionalSiteChrome({
   children,
   previewAccess = false,
@@ -22,6 +24,8 @@ export function ConditionalSiteChrome({
   const isPrePurchasePage = pathname.startsWith("/inspections/pre-purchase");
   const isSydneyPpiSite = pathname.startsWith("/sydneyprepurchase");
   const hideFooterPurchaseCta =
+    pathname === "/about" ||
+    isSolutionsPath(pathname) ||
     pathname.startsWith("/check") ||
     pathname.startsWith("/checkout") ||
     pathname.startsWith("/report/") ||
