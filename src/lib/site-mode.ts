@@ -75,6 +75,7 @@ export function isPublicWhileComingSoon(pathname: string): boolean {
 
   if (
     pathname.startsWith("/api/webhooks/") ||
+    pathname.startsWith("/api/cron/") ||
     pathname.startsWith("/api/health/") ||
     pathname === "/api/checkout" ||
     pathname === "/api/promo/validate"
