@@ -254,6 +254,8 @@ export interface VehicleReport {
   damageAnalysisCompletedAt?: string | null;
   /** When the post-analysis completion email was sent (PDF + report links). */
   damageFollowUpEmailSentAt?: string | null;
+  /** Mirrors `reports.status` workflow column (awaiting_inspection, complete, …). */
+  workflowStatus?: string | null;
   stripeSessionId: string | null;
   vehicle: VehicleIdentity;
   registration: RegistrationInfo;

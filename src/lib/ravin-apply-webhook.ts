@@ -53,14 +53,14 @@ export async function applyRavinWebhookPayload(
   const updatedReport = (await getReport(inspection.reportId)) ?? report;
 
   if (options?.notifyCustomer !== false && updatedReport?.damage) {
-    void notifyDamageAssessmentCompleteEmail(inspection.reportId).catch(
-      (err) => {
-        console.error(
-          `[ravin-apply] damage-complete email failed (${inspection.reportId}):`,
-          err,
-        );
-      },
-    );
+    try {
+      await notifyDamageAssessmentCompleteEmail(inspection.reportId);
+    } catch (err) {
+      console.error(
+        `[ravin-apply] damage-complete email failed (${inspection.reportId}):`,
+        err,
+      );
+    }
   }
 
   return { findings: damage.findings.length };

@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { isLiveCustomerDeployment } from "@/lib/security/env";
 import {
   formatTierPrice,
   INSIGHTS_PRICE_CENTS,
@@ -34,18 +35,18 @@ export function getStripe(): Stripe {
 
 const PRODUCTION_BASE_URL = "https://www.autoverifi.com.au";
 
+/** Public site origin for emails, SMS, Stripe return URLs, inspection links. */
 export function getBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "");
-  if (configured) return configured;
-
-  // Never send Stripe redirects to ephemeral *.vercel.app deployment URLs.
-  if (process.env.VERCEL_ENV === "production") {
+  if (isLiveCustomerDeployment()) {
     return PRODUCTION_BASE_URL;
   }
 
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`;
   }
+
+  const configured = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "");
+  if (configured) return configured;
 
   return "http://localhost:3000";
 }

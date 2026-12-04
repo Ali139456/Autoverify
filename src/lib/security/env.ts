@@ -6,8 +6,10 @@ export function isProductionRuntime(): boolean {
 /** Public live site (www) — not Vercel Preview or local dev. */
 export function isLiveCustomerDeployment(): boolean {
   const vercel = process.env.VERCEL_ENV?.trim().toLowerCase();
-  if (vercel === "production") return true;
   if (vercel === "preview" || vercel === "development") return false;
+  if (vercel === "production") return true;
   if (process.env.NODE_ENV !== "production") return false;
-  return true;
+  const vercelUrl = process.env.VERCEL_URL?.trim().toLowerCase() ?? "";
+  if (vercelUrl.endsWith("autoverifi.com.au")) return true;
+  return false;
 }

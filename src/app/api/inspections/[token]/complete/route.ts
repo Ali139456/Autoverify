@@ -23,6 +23,19 @@ import {
 } from "@/lib/damage-processing-copy";
 import { isRavinDamageAnalysisEnabled } from "@/lib/ravin-damage-enabled";
 
+export const maxDuration = 60;
+
+async function sendInspectionCompleteEmail(reportId: string, context: string) {
+  try {
+    await notifyDamageAssessmentCompleteEmail(reportId);
+  } catch (err) {
+    console.error(
+      `[inspections/complete] ${context} email failed (${reportId}):`,
+      err,
+    );
+  }
+}
+
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ token: string }> },
@@ -74,14 +87,7 @@ export async function POST(
       await updateReport(inspection.reportId, {
         workflowStatus: "complete",
       });
-      void notifyDamageAssessmentCompleteEmail(inspection.reportId).catch(
-        (err) => {
-          console.error(
-            `[inspections/complete] LAV complete email failed (${report.id}):`,
-            err,
-          );
-        },
-      );
+      await sendInspectionCompleteEmail(inspection.reportId, "LAV complete");
       return NextResponse.json({
         ok: true,
         mode: "lav_capture",
@@ -100,14 +106,7 @@ export async function POST(
       await updateReport(inspection.reportId, {
         workflowStatus: "complete",
       });
-      void notifyDamageAssessmentCompleteEmail(inspection.reportId).catch(
-        (err) => {
-          console.error(
-            `[inspections/complete] photos-only email failed (${report.id}):`,
-            err,
-          );
-        },
-      );
+      await sendInspectionCompleteEmail(inspection.reportId, "photos-only");
       return NextResponse.json({
         ok: true,
         mode: "photos_only",
@@ -178,14 +177,7 @@ export async function POST(
         damageAnalysisCompletedAt: new Date().toISOString(),
       });
 
-      void notifyDamageAssessmentCompleteEmail(inspection.reportId).catch(
-        (err) => {
-          console.error(
-            `[inspections/complete] damage-complete email failed (${report.id}):`,
-            err,
-          );
-        },
-      );
+      await sendInspectionCompleteEmail(inspection.reportId, "damage-complete");
 
       return NextResponse.json({
         ok: true,

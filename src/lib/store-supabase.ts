@@ -1,3 +1,4 @@
+import { resolveReportWorkflowDbStatus } from "./report-workflow-status";
 import { VehicleReport } from "./types";
 import { createServerClient } from "./supabase/server";
 
@@ -32,11 +33,19 @@ function rowToReport(row: ReportRow): VehicleReport {
     "complete",
   ]);
 
+  const paymentStatus = paidStatuses.has(row.status) ? "paid" : "pending_payment";
+  const workflowStatus =
+    base.workflowStatus?.trim() ||
+    (paidStatuses.has(row.status) && row.status !== "paid"
+      ? row.status
+      : null);
+
   return {
     ...base,
     id: row.id,
     createdAt: base.createdAt ?? row.created_at,
-    status: paidStatuses.has(row.status) ? "paid" : "pending_payment",
+    status: paymentStatus,
+    workflowStatus: workflowStatus ?? base.workflowStatus ?? null,
     stripeSessionId: row.stripe_session_id ?? base.stripeSessionId,
     customerEmail: row.customer_email ?? base.customerEmail ?? null,
     customerPhone: row.customer_phone ?? base.customerPhone ?? null,
@@ -45,14 +54,19 @@ function rowToReport(row: ReportRow): VehicleReport {
   };
 }
 
-function reportToRow(report: VehicleReport) {
+function reportToRow(report: VehicleReport, dbStatus: string) {
+  const history: VehicleReport = {
+    ...report,
+    workflowStatus: report.workflowStatus ?? dbStatus,
+  };
+
   return {
     id: report.id,
-    status: report.status,
+    status: dbStatus,
     rego: report.vehicle.rego,
     state: report.vehicle.state,
     vin: report.vehicle.vin,
-    history_data: report,
+    history_data: history,
     damage_data: report.damage,
     stripe_session_id: report.stripeSessionId,
     customer_email: report.customerEmail ?? null,
@@ -63,7 +77,13 @@ function reportToRow(report: VehicleReport) {
 
 export async function saveReportSupabase(report: VehicleReport): Promise<void> {
   const supabase = createServerClient();
-  const { error } = await supabase.from("reports").upsert(reportToRow(report));
+  const dbStatus = resolveReportWorkflowDbStatus({
+    paymentStatus: report.status,
+    workflowStatus: report.workflowStatus,
+  });
+  const { error } = await supabase
+    .from("reports")
+    .upsert(reportToRow(report, dbStatus));
   if (error) throw new Error(error.message);
 }
 
@@ -91,18 +111,39 @@ export async function updateReportSupabase(
     owner_phone?: string | null;
   },
 ): Promise<VehicleReport | null> {
-  const report = await getReportSupabase(id);
-  if (!report) return null;
-
-  const updated: VehicleReport = { ...report, ...patch };
   const supabase = createServerClient();
+  const { data: existingRow, error: loadError } = await supabase
+    .from("reports")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (loadError) throw new Error(loadError.message);
+  if (!existingRow) return null;
+
+  const report = rowToReport(existingRow as ReportRow);
+  const updated: VehicleReport = {
+    ...report,
+    ...patch,
+    workflowStatus:
+      patch.workflowStatus?.trim() ??
+      report.workflowStatus ??
+      null,
+  };
+
+  const dbStatus = resolveReportWorkflowDbStatus({
+    paymentStatus: updated.status,
+    workflowStatus: updated.workflowStatus,
+    existingDbStatus: String((existingRow as ReportRow).status ?? ""),
+    patchWorkflowStatus: patch.workflowStatus ?? null,
+  });
+  updated.workflowStatus = dbStatus;
 
   const row: Record<string, unknown> = {
-    ...reportToRow(updated),
+    ...reportToRow(updated, dbStatus),
     updated_at: new Date().toISOString(),
   };
 
-  if (patch.workflowStatus) row.status = patch.workflowStatus;
   if (patch.ravin_payload !== undefined) row.ravin_payload = patch.ravin_payload;
   if (patch.customer_email !== undefined) row.customer_email = patch.customer_email;
   if (patch.customer_phone !== undefined) row.customer_phone = patch.customer_phone;
@@ -152,7 +193,7 @@ export async function listReportIdsForDamageFollowUp(
   const { data, error } = await supabase
     .from("reports")
     .select("id, history_data, status, updated_at")
-    .in("status", ["complete", "processing_ravin"])
+    .in("status", ["complete", "processing_ravin", "paid"])
     .order("updated_at", { ascending: true })
     .limit(limit);
 
@@ -170,9 +211,11 @@ export async function listReportIdsForDamageFollowUp(
     if (!history) continue;
     if (history.damageFollowUpEmailSentAt) continue;
     const rowStatus = String((row as { status?: string }).status ?? "");
+    const historyWorkflow = String(history.workflowStatus ?? "").trim();
     const readyForEmail =
       Boolean(history.damage) ||
       rowStatus === "complete" ||
+      historyWorkflow === "complete" ||
       Boolean(history.lavContext?.inspectionType === "digital");
     if (!readyForEmail) continue;
 
