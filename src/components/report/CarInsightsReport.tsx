@@ -46,7 +46,6 @@ import { ReportShell } from "./ReportShell";
 
 import { ReportValuationSupplements } from "./ReportValuationSupplements";
 import { UpgradeToInsightsPlusButton } from "./UpgradeToInsightsPlusButton";
-import { ReportPresentValueSection } from "./ReportPresentValueSection";
 import { VehicleHeroImage } from "./VehicleHeroImage";
 function StatusIcon({
 
@@ -321,7 +320,7 @@ export function CarInsightsReport({
           Key Insights
         </h2>
       </div>
-      <div className="report-insights-grid grid grid-cols-1 items-start gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0 [&>*]:h-auto">
+      <div className="report-insights-grid grid grid-cols-1 items-stretch gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0 [&>*]:h-full">
         {insights.map((insight) => (
           <ReportInsightCard key={insight.id} insight={insight} />
         ))}
@@ -383,7 +382,6 @@ export function CarInsightsReport({
           <div className="report-body space-y-8">
             {overviewBody}
             {keyInsightsBody}
-            <ReportPresentValueSection report={report} />
             {upgradeBlock}
           </div>
         </ReportShell>

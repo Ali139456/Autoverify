@@ -397,6 +397,11 @@ html.dark body {
   z-index: 1;
 }
 
+.report-is-sample .report-insight-card {
+  position: relative;
+  z-index: 0;
+}
+
 .report-shell-header {
   flex-shrink: 0;
 }
@@ -794,11 +799,12 @@ html.dark body {
   }
 
   .report-sample-watermark {
+    z-index: 9999 !important;
     width: 200% !important;
     font-size: 118px !important;
     letter-spacing: 0.38em !important;
     text-indent: 0.38em !important;
-    color: rgba(100, 116, 139, 0.24) !important;
+    color: rgba(100, 116, 139, 0.28) !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
@@ -1543,40 +1549,36 @@ html.dark body {
   }
 
   .report-shell-insights-page1 .report-insight-card,
-  .report-shell-insights-key-insights .report-insight-card {
-    min-height: 0 !important;
+  .report-shell-insights-key-insights .report-insight-card,
+  .report-shell-insights-intro .report-insight-card {
+    min-height: 76px !important;
     height: 100% !important;
     padding: 6px !important;
-    gap: 6px !important;
+    gap: 2px !important;
+    overflow: visible !important;
   }
 
-  .report-shell-insights-page1 .report-insight-card[data-insight-id="rideshare"],
-  .report-shell-insights-page1 .report-insight-card[data-insight-id="servicing-guidelines"],
-  .report-shell-insights-page1 .report-insight-card[data-insight-id="warranty-status"],
-  .report-shell-insights-key-insights .report-insight-card[data-insight-id="rideshare"],
-  .report-shell-insights-key-insights .report-insight-card[data-insight-id="servicing-guidelines"],
-  .report-shell-insights-key-insights .report-insight-card[data-insight-id="warranty-status"],
-  .report-shell-insights-intro .report-insight-card[data-insight-id="rideshare"],
-  .report-shell-insights-intro .report-insight-card[data-insight-id="servicing-guidelines"],
-  .report-shell-insights-intro .report-insight-card[data-insight-id="warranty-status"] {
-    min-height: 108px !important;
-    height: auto !important;
-    overflow: visible !important;
-    padding-bottom: 8px !important;
-    gap: 4px !important;
+  .report-shell-insights-page1 .report-insight-card-body,
+  .report-shell-insights-key-insights .report-insight-card-body,
+  .report-shell-insights-intro .report-insight-card-body {
+    margin-top: 2px !important;
   }
 
   .report-shell-insights-page1 .report-insight-card[data-insight-id="rideshare"] p,
   .report-shell-insights-page1 .report-insight-card[data-insight-id="servicing-guidelines"] p,
   .report-shell-insights-page1 .report-insight-card[data-insight-id="warranty-status"] p,
+  .report-shell-insights-page1 .report-insight-card[data-insight-id="recall"] p,
+  .report-shell-insights-page1 .report-insight-card[data-insight-id="registration"] p,
   .report-shell-insights-key-insights .report-insight-card[data-insight-id="rideshare"] p,
   .report-shell-insights-key-insights .report-insight-card[data-insight-id="servicing-guidelines"] p,
   .report-shell-insights-key-insights .report-insight-card[data-insight-id="warranty-status"] p,
   .report-shell-insights-intro .report-insight-card[data-insight-id="rideshare"] p,
   .report-shell-insights-intro .report-insight-card[data-insight-id="servicing-guidelines"] p,
-  .report-shell-insights-intro .report-insight-card[data-insight-id="warranty-status"] p {
+  .report-shell-insights-intro .report-insight-card[data-insight-id="warranty-status"] p,
+  .report-shell-insights-intro .report-insight-card[data-insight-id="recall"] p,
+  .report-shell-insights-intro .report-insight-card[data-insight-id="registration"] p {
     font-size: 7.5px !important;
-    line-height: 1.32 !important;
+    line-height: 1.28 !important;
   }
 
   .report-shell-insights-key-insights .report-body.space-y-8 > * + * {
@@ -1595,15 +1597,38 @@ html.dark body {
     padding: 8px 12px !important;
   }
 
-  .report-shell-insights-page1 .report-hero-image {
+  .report-shell-insights-intro .report-body.space-y-8 > * + * {
+    margin-top: 4px !important;
+  }
+
+  .report-shell-insights-intro .report-insights-header {
+    margin-bottom: 4px !important;
+  }
+
+  .report-shell-insights-page1 .report-hero-image,
+  .report-shell-insights-intro .report-hero-image {
     position: relative !important;
-    min-height: 36mm !important;
+    min-height: 28mm !important;
     height: auto !important;
-    max-height: 40mm !important;
+    max-height: 32mm !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
     background-color: #f8fafc !important;
+  }
+
+  .report-shell-insights-intro .report-status-items {
+    margin-top: 6px !important;
+    gap: 3px !important;
+  }
+
+  .report-shell-insights-intro .report-status-items span {
+    font-size: 10px !important;
+    line-height: 1.28 !important;
+  }
+
+  .report-shell-insights-intro .report-status-list {
+    padding: 10px 12px !important;
   }
 
   .report-shell-insights-page1 .report-hero-image-frame {

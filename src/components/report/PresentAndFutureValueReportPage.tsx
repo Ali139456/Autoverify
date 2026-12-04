@@ -10,6 +10,7 @@ import {
 } from "@/lib/report-design";
 import { hasDamageAnalysis, resolveReportTier } from "@/lib/pricing";
 
+import { ReportPresentValueSection } from "./ReportPresentValueSection";
 import { ReportComparableVehicles } from "./ReportComparableVehicles";
 import { ReportOdometerHistoryTable } from "./ReportOdometerHistoryTable";
 import { ReportShell } from "./ReportShell";
@@ -55,6 +56,7 @@ export function PresentAndFutureValueReportPage({
           className="report-shell-valuations report-shell-valuations-primary report-shell-valuations-combined !overflow-x-visible"
         >
           <div className="report-body min-w-0 space-y-6">
+            <ReportPresentValueSection report={report} />
             {showFutureValue ? (
             <div className="report-supplementary report-future-section rounded-xl border border-slate-200 bg-slate-50 p-5">
               <div className="flex flex-wrap items-end justify-between gap-2">

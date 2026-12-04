@@ -115,7 +115,7 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
 
     <div
       data-insight-id={insight.id}
-      className="report-insight-card flex h-full min-h-[104px] min-w-0 max-w-full flex-col gap-3 overflow-visible rounded-xl border border-slate-200 bg-slate-100 p-3.5 sm:p-4 [hyphens:none] [&_*]:[hyphens:none] [&_a]:[overflow-wrap:break-word] [&_li:not(.report-insight-card-title)]:min-w-0 [&_li:not(.report-insight-card-title)]:hyphens-none [&_li:not(.report-insight-card-title)]:[overflow-wrap:normal] [&_li:not(.report-insight-card-title)]:[word-break:normal] [&_p:not(.report-insight-card-title)]:min-w-0 [&_p:not(.report-insight-card-title)]:hyphens-none [&_p:not(.report-insight-card-title)]:[overflow-wrap:normal] [&_p:not(.report-insight-card-title)]:[word-break:normal]"
+      className="report-insight-card flex h-full min-h-[96px] min-w-0 max-w-full flex-col gap-1 overflow-visible rounded-xl border border-slate-200 bg-slate-100 p-3.5 sm:p-4 [hyphens:none] [&_*]:[hyphens:none] [&_a]:[overflow-wrap:break-word] [&_li:not(.report-insight-card-title)]:min-w-0 [&_li:not(.report-insight-card-title)]:hyphens-none [&_li:not(.report-insight-card-title)]:[overflow-wrap:normal] [&_li:not(.report-insight-card-title)]:[word-break:normal] [&_p:not(.report-insight-card-title)]:min-w-0 [&_p:not(.report-insight-card-title)]:hyphens-none [&_p:not(.report-insight-card-title)]:[overflow-wrap:normal] [&_p:not(.report-insight-card-title)]:[word-break:normal]"
     >
 
       <div className="flex items-start gap-2">
@@ -136,7 +136,7 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
 
       </div>
 
-      <div className="mt-3 flex min-h-0 flex-1 flex-col">
+      <div className="report-insight-card-body mt-0.5 flex min-h-0 flex-1 flex-col">
 
         {insight.lines?.length ? (
           <div className="space-y-1 text-left">
