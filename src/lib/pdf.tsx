@@ -1981,10 +1981,7 @@ function PdfPhotoGroup({
                     photo.angle,
                   )
                 : getInspectionAngleLabel(photo.angle);
-              const label =
-                photo.angle === "front"
-                  ? `${baseLabel} (rego visible)`
-                  : baseLabel;
+              const label = baseLabel;
               const tileWidth = pdfPhotoTileWidth(columnsPerRow);
               return (
                 <View

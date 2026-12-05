@@ -27,7 +27,6 @@ function PhotoTile({
   showRecordOnlyTileMarker?: boolean;
 }) {
   const url = getInspectionPhotoUrl(photo);
-  const isFrontRego = photo.angle === "front";
   const tileLabel = formatInspectionPhotoTileLabel(
     getInspectionAngleLabel(photo.angle),
     photo.angle,
@@ -54,9 +53,6 @@ function PhotoTile({
         {showAngleLabel ? (
           <p className="text-[10px] font-bold leading-snug text-slate-900 sm:text-[11px]">
             {tileLabel}
-            {isFrontRego ? (
-              <span className="font-normal text-slate-600"> (rego visible)</span>
-            ) : null}
           </p>
         ) : null}
         <InspectionPhotoEvidenceCaption photo={photo} />
