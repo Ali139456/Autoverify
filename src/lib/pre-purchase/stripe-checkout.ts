@@ -5,6 +5,7 @@ import {
   REPORT_CURRENCY,
 } from "@/lib/stripe";
 import { PPI_CUSTOMER_BOOKING_HEADING } from "./constants";
+import { formatPpiVehicleAddress, ppiLocationState } from "./format-vehicle-address";
 import type { PrePurchaseBookingPayload } from "./types";
 
 const PPI_CHECKOUT_CANCEL_PATHS = new Set([
@@ -56,7 +57,11 @@ export async function createPrePurchaseStripeCheckoutSession(
       ppiPromoCode: payload.promoCode.slice(0, 64),
       ppiContactName: payload.contactName.slice(0, 500),
       ppiContactPhone: payload.contactPhone.slice(0, 500),
-      ppiSuburb: `${payload.suburb} NSW ${payload.postcode}`.slice(0, 500),
+      ppiSuburb: `${payload.suburb} ${ppiLocationState(payload)} ${payload.postcode}`.slice(
+        0,
+        500,
+      ),
+      ppiAddressState: ppiLocationState(payload).slice(0, 8),
       ppiVehicle: `${payload.vehicleYear} ${payload.vehicleMake} ${payload.vehicleModel}`.slice(
         0,
         500,

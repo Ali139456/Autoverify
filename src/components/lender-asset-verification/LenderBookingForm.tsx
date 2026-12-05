@@ -977,14 +977,7 @@ export const LenderBookingForm = forwardRef<
                     You will be invoiced separately — no payment is required now.
                   </>
                 ) : null}
-                {doneCaptureLinks.length > 0 ? (
-                  <>
-                    <br />
-                    Confirmation has been emailed to you
-                    {vendorEmail.trim() ? ", the vendor," : ""} and any CC
-                    addresses on the booking.
-                  </>
-                ) : inspectionType.startsWith("Digital") ? (
+                {doneCaptureLinks.length > 0 ? null : inspectionType.startsWith("Digital") ? (
                   <>
                     <br />
                     After card payment, confirmation and capture links are emailed
@@ -1012,13 +1005,6 @@ export const LenderBookingForm = forwardRef<
                       <strong>
                         Asset {link.assetIndex}: {link.label}
                       </strong>
-                      <br />
-                      <a
-                        href={link.inspectUrl}
-                        style={{ color: "var(--blue-h)" }}
-                      >
-                        {link.inspectUrl}
-                      </a>
                     </li>
                   ))}
                 </ul>

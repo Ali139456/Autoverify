@@ -59,6 +59,7 @@ export async function POST(req: NextRequest) {
         suburb: "",
         postcode: "",
         addressLine: String(meta.ppiAddress ?? ""),
+        addressState: String(meta.ppiAddressState ?? "NSW"),
         accessNotes: String(meta.ppiAccess ?? ""),
         vehicleRego: String(meta.ppiRego ?? "").split(" ")[0] ?? "",
         vehicleColour: String(meta.ppiColour ?? ""),

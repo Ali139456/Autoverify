@@ -1,7 +1,5 @@
 "use client";
 
-
-
 import { CircleMinus } from "lucide-react";
 import {
   ANCAP_SAFETY_RATINGS_LINK_LABEL,
@@ -15,6 +13,9 @@ import {
 import { InsightCategoryIcon } from "./ReportInsightIcon";
 
 const RIDE_SHARE_ORANGE = "#E87722";
+
+const INSIGHT_BODY_WRAP =
+  "min-w-0 max-w-full break-words [overflow-wrap:anywhere] [word-break:break-word]";
 
 function insightDetailUsesOrange(id: ReportInsight["id"]): boolean {
   return id === "servicing-guidelines" || id === "warranty-status";
@@ -33,28 +34,23 @@ function rideShareLineClass(variant: ReportInsightLineVariant): string {
   }
 }
 
-
-
 function InsightStatusBadge({ tone }: { tone: ReportInsight["tone"] }) {
-
   if (tone === "info") {
-
     return (
-
-      <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-sky-500" aria-hidden />
-
+      <span
+        className="inline-block h-2 w-2 shrink-0 rounded-full bg-sky-500"
+        aria-hidden
+      />
     );
-
   }
 
   if (tone === "neutral") {
-
     return (
-
-      <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden />
-
+      <span
+        className="inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500"
+        aria-hidden
+      />
     );
-
   }
 
   if (tone === "muted") {
@@ -67,29 +63,23 @@ function InsightStatusBadge({ tone }: { tone: ReportInsight["tone"] }) {
   }
 
   if (tone === "warn") {
-
     return (
-
       <span
         className="inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-red-500 text-[8px] font-black leading-none text-white"
         aria-hidden
       >
         !
       </span>
-
     );
-
   }
 
   return (
-
-    <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
-
+    <span
+      className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500"
+      aria-hidden
+    />
   );
-
 }
-
-
 
 function insightFootnote(insight: ReportInsight): string | undefined {
   if (insight.id === "registration") return undefined;
@@ -109,41 +99,28 @@ function insightFootnote(insight: ReportInsight): string | undefined {
 export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
   const note = insightFootnote(insight);
 
-
-
   return (
-
     <div
       data-insight-id={insight.id}
-      className="report-insight-card flex h-full min-h-[96px] min-w-0 max-w-full flex-col gap-1 overflow-visible rounded-xl border border-slate-200 bg-slate-100 p-3.5 sm:p-4 [hyphens:none] [&_*]:[hyphens:none] [&_a]:[overflow-wrap:break-word] [&_li:not(.report-insight-card-title)]:min-w-0 [&_li:not(.report-insight-card-title)]:hyphens-none [&_li:not(.report-insight-card-title)]:[overflow-wrap:normal] [&_li:not(.report-insight-card-title)]:[word-break:normal] [&_p:not(.report-insight-card-title)]:min-w-0 [&_p:not(.report-insight-card-title)]:hyphens-none [&_p:not(.report-insight-card-title)]:[overflow-wrap:normal] [&_p:not(.report-insight-card-title)]:[word-break:normal]"
+      className="report-insight-card flex h-full min-h-[96px] min-w-0 max-w-full flex-col gap-1 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 p-3.5 sm:p-4"
     >
-
-      <div className="flex items-start gap-2">
-
+      <div className="flex min-w-0 items-start gap-2">
         <InsightCategoryIcon
-
           insightId={insight.id}
-
           className="h-5 w-5 shrink-0 text-slate-700"
-
         />
-
-        <p className="report-insight-card-title min-w-0 flex-1 text-left text-xs font-bold uppercase leading-snug text-slate-900 [hyphens:none] [overflow-wrap:normal] [word-break:normal]">
-
+        <p className="report-insight-card-title min-w-0 flex-1 text-left text-xs font-bold uppercase leading-snug text-slate-900">
           {insight.title}
-
         </p>
-
       </div>
 
       <div className="report-insight-card-body mt-0.5 flex min-h-0 w-full min-w-0 flex-1 flex-col items-stretch">
-
         {insight.lines?.length ? (
-          <div className="space-y-1 text-left">
+          <div className="min-w-0 space-y-1 text-left">
             {insight.lines.map((line) => (
               <p
                 key={line.text}
-                className={`min-w-0 [overflow-wrap:normal] [word-break:normal] ${rideShareLineClass(line.variant)} [hyphens:none]`}
+                className={`${INSIGHT_BODY_WRAP} ${rideShareLineClass(line.variant)}`}
                 style={
                   line.variant === "action"
                     ? { color: RIDE_SHARE_ORANGE }
@@ -153,8 +130,10 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
                 {reportInsightCopy(line.text)}
               </p>
             ))}
-                {insight.detail ? (
-              <p className="pt-0.5 text-[11px] font-normal text-slate-500 [hyphens:none]">
+            {insight.detail ? (
+              <p
+                className={`pt-0.5 text-[11px] font-normal text-slate-500 ${INSIGHT_BODY_WRAP}`}
+              >
                 {reportInsightCopy(insight.detail)}
               </p>
             ) : null}
@@ -175,35 +154,32 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
               ) : null}
               <div className="min-w-0 flex-1 basis-0">
                 {insight.id === "ancap" && !insight.status?.trim() ? (
-                  <div className="min-w-0 space-y-1 text-[11px] font-medium leading-snug [hyphens:none]">
-                    <p className="text-[#E87722] [overflow-wrap:anywhere]">
+                  <div
+                    className={`min-w-0 space-y-1 text-[11px] font-medium leading-snug ${INSIGHT_BODY_WRAP}`}
+                  >
+                    <p className="text-[#E87722]">
                       {reportInsightCopy("Verify ANCAP rating here:")}
                     </p>
                     <a
                       href={ANCAP_SAFETY_RATINGS_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block font-semibold text-[#0073E3] underline underline-offset-2 [overflow-wrap:anywhere]"
+                      className="block font-semibold text-[#0073E3] underline underline-offset-2"
                     >
                       {ANCAP_SAFETY_RATINGS_LINK_LABEL}
                     </a>
                   </div>
                 ) : insight.status?.trim() ? (
-                <p
-                  className={`text-xs font-normal leading-snug ${insightToneClass(insight.tone)} ${
-                    insight.id === "registration"
-                      ? "whitespace-nowrap"
-                      : insight.id === "servicing-guidelines" ||
-                          insight.id === "warranty-status"
-                        ? "min-w-0 [overflow-wrap:anywhere] [word-break:normal]"
-                        : ""
-                  }`}
-                >
-                  {reportInsightCopy(insight.status)}
-                </p>
+                  <p
+                    className={`text-xs font-normal leading-snug ${insightToneClass(insight.tone)} ${INSIGHT_BODY_WRAP} ${
+                      insight.id === "registration" ? "whitespace-nowrap" : ""
+                    }`}
+                  >
+                    {reportInsightCopy(insight.status)}
+                  </p>
                 ) : insight.detail ? (
                   <p
-                    className={`min-w-0 text-[11px] font-normal leading-relaxed [overflow-wrap:normal] [word-break:normal] ${
+                    className={`text-[11px] font-normal leading-relaxed ${INSIGHT_BODY_WRAP} ${
                       insightDetailUsesOrange(insight.id)
                         ? "font-medium text-[#E87722]"
                         : "text-slate-600"
@@ -214,7 +190,7 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
                 ) : null}
                 {insight.statusSubtext ? (
                   <p
-                    className={`mt-1 text-[11px] font-normal leading-snug ${
+                    className={`mt-1 text-[11px] font-normal leading-snug ${INSIGHT_BODY_WRAP} ${
                       insight.id === "registration" || insight.id === "market"
                         ? insightToneClass(insight.tone)
                         : "text-slate-500"
@@ -226,7 +202,7 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
                 {insight.listItems?.length && insight.id !== "odometer" ? (
                   <ul className="mt-1.5 space-y-0.5 text-[11px] leading-snug text-slate-600">
                     {insight.listItems.map((item) => (
-                      <li key={item}>
+                      <li key={item} className={INSIGHT_BODY_WRAP}>
                         {reportInsightCopy(item)}
                       </li>
                     ))}
@@ -234,7 +210,7 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
                 ) : null}
                 {insight.id === "registration" && insight.detail ? (
                   <p
-                    className={`mt-1 text-[11px] font-normal leading-snug ${insightToneClass(insight.tone)}`}
+                    className={`mt-1 text-[11px] font-normal leading-snug ${insightToneClass(insight.tone)} ${INSIGHT_BODY_WRAP}`}
                   >
                     {reportInsightCopy(insight.detail)}
                   </p>
@@ -242,7 +218,9 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
                 {insight.id === "recall" &&
                 !insight.status?.trim() &&
                 insight.tone === "muted" ? (
-                  <p className="mt-0 min-w-0 text-[11px] font-normal leading-relaxed [hyphens:none]">
+                  <p
+                    className={`mt-0 text-[11px] font-normal leading-relaxed ${INSIGHT_BODY_WRAP}`}
+                  >
                     <span className="font-medium text-[#E87722]">
                       Check for recall updates on{" "}
                     </span>
@@ -250,7 +228,7 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
                       href={VEHICLE_RECALLS_GOV_AU_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-[#0073E3] underline underline-offset-2 [overflow-wrap:anywhere]"
+                      className="font-semibold text-[#0073E3] underline underline-offset-2"
                     >
                       www.vehiclerecalls.gov.au
                     </a>
@@ -265,7 +243,7 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
                 insight.tone === "muted"
               ) ? (
               <p
-                className={`mt-1.5 min-w-0 break-words text-[11px] font-normal leading-snug text-left ${
+                className={`mt-1.5 text-left text-[11px] font-normal leading-snug ${INSIGHT_BODY_WRAP} ${
                   insightDetailUsesOrange(insight.id)
                     ? "font-medium text-[#E87722]"
                     : "text-slate-600"
@@ -276,13 +254,7 @@ export function ReportInsightCard({ insight }: { insight: ReportInsight }) {
             ) : null}
           </>
         )}
-
       </div>
-
     </div>
-
   );
-
 }
-
-

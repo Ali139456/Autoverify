@@ -13,6 +13,17 @@ import {
 /** LAV report — primary email heading (subject + title). */
 export const LAV_DIGITAL_SELF_INSPECTION_EMAIL_HEADING = LAV_REPORT_TITLE;
 
+/** Insights+ damage follow-up — email subject (includes trailing full stop). */
+export function insightsPlusReportEmailSubject(
+  vehicleLabel: string,
+  regoSuffix: string,
+): string {
+  return `Auto Verifi Insights+ Report - ${vehicleLabel}${regoSuffix}.`;
+}
+
+export const INSIGHTS_PLUS_REPORT_READY_EMAIL_TITLE =
+  "Auto Verifi Insights+ Report Ready";
+
 function vehicleLine(vehicleLabel: string, regoSuffix: string): string {
   return `<strong style="color:${BRANDED_EMAIL_NAVY};">${escapeBrandedEmailHtml(vehicleLabel)}</strong>${escapeBrandedEmailHtml(regoSuffix)}`;
 }
@@ -125,9 +136,12 @@ export function buildInspectionDamageFollowUpEmailHtml(input: {
     ? "lender asset verification report"
     : "Auto Verifi Insights+ report";
 
-  const statusHtml = damageReady
-    ? `<p style="margin:0;padding:14px 16px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;"><strong style="color:#047857;">AI condition assessment is complete.</strong> Your latest walkaround and condition results are on your report.</p>`
-    : `<p style="margin:0;padding:14px 16px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;"><strong style="color:${BRANDED_EMAIL_BLUE};">AI damage analysis may still be finishing</strong> — refresh your report online for the latest results.</p>`;
+  const statusHtml =
+    damageReady && isLav
+      ? `<p style="margin:0;padding:14px 16px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;"><strong style="color:#047857;">AI condition assessment is complete.</strong> Your latest walkaround and condition results are on your report.</p>`
+      : !damageReady
+        ? `<p style="margin:0;padding:14px 16px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;"><strong style="color:${BRANDED_EMAIL_BLUE};">AI damage analysis may still be finishing</strong> — refresh your report online for the latest results.</p>`
+        : undefined;
 
   const footerNoteHtml = pdfAttached
     ? "A copy of your report PDF is attached to this email. You can also view or download it using the links below."
@@ -137,15 +151,24 @@ export function buildInspectionDamageFollowUpEmailHtml(input: {
     ? lavDigitalSelfInspection
       ? lavHeading
       : "Your report is ready"
-    : "AI condition assessment processed";
+    : "Report updated";
+
+  const insightsPlusCompletionTitle =
+    damageReady && !isLav
+      ? INSIGHTS_PLUS_REPORT_READY_EMAIL_TITLE
+      : undefined;
 
   return buildBrandedEmailLayout({
     baseUrl,
     eyebrow: isLav ? lavHeading : "Auto Verifi Insights+",
-    title: damageReady ? completionTitle : "Report updated",
+    title:
+      insightsPlusCompletionTitle ??
+      (damageReady ? completionTitle : "Report updated"),
     introHtml: isLav
       ? `Your ${escapeBrandedEmailHtml(productLine)} for ${vehicle} has been updated with your latest inspection photos and AI condition assessment results.`
-      : `Your guided inspection photos for ${vehicle} are on your ${escapeBrandedEmailHtml(productLine)}. AI condition assessment is complete.`,
+      : damageReady
+        ? `Your ${escapeBrandedEmailHtml(productLine)} for ${vehicle} is ready to view.`
+        : `Your guided inspection photos for ${vehicle} are on your ${escapeBrandedEmailHtml(productLine)}.`,
     bodyHtml: statusHtml,
     ctas: [
       { label: "View your report online", href: reportUrl, primary: true },

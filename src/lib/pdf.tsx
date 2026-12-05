@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     objectFit: "cover",
-    objectPosition: "center center",
+    objectPosition: "center 22%",
   },
   statusImageCaption: {
     backgroundColor: "#f8fafc",
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 0,
     objectFit: "cover",
-    objectPosition: "center center",
+    objectPosition: "center 22%",
   },
   statusTitle: {
     fontSize: 7.5,
@@ -385,9 +385,10 @@ const styles = StyleSheet.create({
     padding: PDF_INSIGHT_PAD,
     backgroundColor: "#f1f5f9",
     minHeight: 72,
+    overflow: "hidden",
   },
-  insightCardRideshare: { minHeight: 92 },
-  insightCardLongCopy: { minHeight: 88, paddingBottom: 8 },
+  insightCardRideshare: { minHeight: 102, paddingBottom: 8 },
+  insightCardLongCopy: { minHeight: 108, paddingBottom: 10 },
   insightTop: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -776,6 +777,11 @@ function PdfPageShell({
   const isSample = report.id.startsWith("SAMPLE-");
   return (
     <Page size="A4" style={styles.page}>
+      {isSample ? (
+        <View style={styles.sampleWatermarkLayer} fixed>
+          <Text style={styles.sampleWatermarkText}>SAMPLE</Text>
+        </View>
+      ) : null}
       <View style={styles.pageFrame}>
         <View style={styles.pageContent}>
           <ReportHeader report={report} />
@@ -787,11 +793,6 @@ function PdfPageShell({
             {reportReference} | {pageLabel}
           </Text>
         </View>
-        {isSample ? (
-          <View style={styles.sampleWatermarkLayer}>
-            <Text style={styles.sampleWatermarkText}>SAMPLE</Text>
-          </View>
-        ) : null}
       </View>
     </Page>
   );
@@ -889,10 +890,10 @@ function PdfInsightCard({
                   {insight.detail ? (
                     <Text
                       style={{
-                        fontSize: PDF_INSIGHT_BODY_SM,
+                        fontSize: 7.5,
                         color: RIDE_SHARE_ORANGE,
                         fontFamily: PDF_SANS,
-                        lineHeight: PDF_INSIGHT_LINE,
+                        lineHeight: 1.35,
                         textAlign: "left",
                         width: "100%",
                       }}
@@ -903,11 +904,11 @@ function PdfInsightCard({
                   {footnote ? (
                     <Text
                       style={{
-                        marginTop: 4,
-                        fontSize: PDF_INSIGHT_BODY_SM,
+                        marginTop: 3,
+                        fontSize: 7.5,
                         color: RIDE_SHARE_ORANGE,
                         fontFamily: PDF_SANS,
-                        lineHeight: PDF_INSIGHT_LINE,
+                        lineHeight: 1.35,
                         textAlign: "left",
                         width: "100%",
                       }}
@@ -2006,6 +2007,8 @@ function PdfPhotoGroup({
                           {
                             height: photoImageHeight,
                             objectFit: photoObjectFit,
+                            objectPosition:
+                              photo.angle === "front" ? "center 18%" : "center",
                           },
                         ]}
                       />

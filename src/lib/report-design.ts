@@ -134,8 +134,8 @@ export function reportInsightCopy(text: string): string {
 
 /** Ride share tile footer — split so narrow cards keep “Check state specific” on one line. */
 export const RIDE_SHARE_CHECK_REQUIREMENTS_LINE =
-  "Check\u00A0state\u00A0specific\u00A0requirements.";
-export const RIDE_SHARE_REFER_TABLE_LINE = "Refer\u00A0table\u00A0below.";
+  "Check state specific requirements.";
+export const RIDE_SHARE_REFER_TABLE_LINE = "Refer table below.";
 
 const RIDE_SHARE_ACTION_FOOTER_LINES: ReportInsightLine[] = [
   { text: RIDE_SHARE_CHECK_REQUIREMENTS_LINE, variant: "action" },
@@ -217,10 +217,10 @@ export const ANCAP_SAFETY_RATINGS_LINK_LABEL = "ancap.com.au/safety-ratings";
 export const VEHICLE_RECALLS_GOV_AU_URL = "https://www.vehiclerecalls.gov.au";
 
 export const SERVICE_HISTORY_DETAIL =
-  "Contact the vehicle\u00A0owner or selling\u00A0dealer for service\u00A0history records and confirm any outstanding\u00A0services or upcoming\u00A0servicing/repair\u00A0requirements.";
+  "Contact the vehicle owner or selling dealer for service history records and confirm any outstanding services or upcoming servicing/repair requirements.";
 
 export const MANUFACTURER_WARRANTY_CONFIRM_DETAIL =
-  "Contact\u00A0Authorised\u00A0Dealer / Service\u00A0Centre and quote VIN to confirm remaining Manufacturer's\u00A0warranty, or check the Owner's\u00A0Handbook and Service\u00A0records.";
+  "Contact an authorised dealer or service centre and quote the VIN to confirm remaining manufacturer's warranty, or check the owner's handbook and service records.";
 
 /** Warranty remaining / expiry line for the overview block (when AutoGrab supplies a value). */
 export function formatWarrantyRemainingDisplay(

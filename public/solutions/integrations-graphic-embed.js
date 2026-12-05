@@ -30,6 +30,23 @@
       }
     });
 
+    const enterpriseGovernmentCopy =
+      "Compliance and condition assessments on fleet, employer and employee vehicles.";
+    document.querySelectorAll("p").forEach((p) => {
+      const t = (p.textContent || "").trim();
+      if (
+        /compliance and condition checks on employee and employer vehicles/i.test(
+          t,
+        )
+      ) {
+        p.textContent = enterpriseGovernmentCopy;
+        p.style.width = "228px";
+        p.style.maxWidth = "228px";
+        p.style.fontSize = "14px";
+        p.style.lineHeight = "1.32";
+      }
+    });
+
     const insurersCopy =
       "Pre-policy Day 1 condition verification + continuous vehicle intelligence during and at renewal";
     document.querySelectorAll("p").forEach((p) => {

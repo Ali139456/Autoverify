@@ -4,6 +4,7 @@ import {
 } from "./contact-email-template";
 import {
   buildInspectionDamageFollowUpEmailHtml,
+  insightsPlusReportEmailSubject,
   buildInspectionPhotosUpdatedEmailHtml,
   LAV_DIGITAL_SELF_INSPECTION_EMAIL_HEADING,
 } from "./inspection-notification-email-template";
@@ -229,7 +230,7 @@ export async function sendInspectionDamageFollowUpEmail(
       : `Your lender asset verification report is ready — ${vehicleLabel}${regoSuffix}`
     : photosOnlyReady
       ? `Inspection photos received — updated report ready — ${vehicleLabel}${regoSuffix}`
-      : `AI condition assessment processed — ${vehicleLabel}${regoSuffix}`;
+      : insightsPlusReportEmailSubject(vehicleLabel, regoSuffix);
 
   const html = buildInspectionDamageFollowUpEmailHtml({
     isLav,

@@ -15,6 +15,7 @@ import {
   listPriceForPpiVehicleCategory,
   normalizePpiVehicleCategory,
 } from "./vehicle-pricing";
+import { formatPpiVehicleAddress, ppiLocationState } from "./format-vehicle-address";
 import type { PrePurchaseBookingPayload } from "./types";
 
 export { PPI_CUSTOMER_BOOKING_HEADING } from "./constants";
@@ -85,13 +86,7 @@ export async function sendPrePurchaseCustomerConfirmationEmail(
     "Auto Verifi <noreply@autoverifi.com.au>";
   const baseUrl = getBaseUrl();
   const vehicle = `${payload.vehicleYear} ${payload.vehicleMake} ${payload.vehicleModel}`.trim();
-  const location = [
-    payload.addressLine,
-    payload.suburb,
-    `NSW ${payload.postcode}`,
-  ]
-    .filter((s) => s.trim())
-    .join(", ");
+  const location = formatPpiVehicleAddress(payload);
 
   const colourRow = payload.vehicleColour?.trim()
     ? `<tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Colour</strong><br />${escapeBrandedEmailHtml(payload.vehicleColour)}</td></tr>`
@@ -104,11 +99,14 @@ export async function sendPrePurchaseCustomerConfirmationEmail(
     : "";
   const ownerRows = payload.vehicleOwnerName?.trim()
     ? `<tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Vehicle owner</strong><br />${escapeBrandedEmailHtml(payload.vehicleOwnerName)} · ${escapeBrandedEmailHtml(payload.vehicleOwnerPhone)}</td></tr>
-  <tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Address of vehicle</strong><br />${escapeBrandedEmailHtml(payload.addressLine || "—")}</td></tr>`
+  <tr><td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;"><strong>Vehicle address</strong><br />${escapeBrandedEmailHtml(formatPpiVehicleAddress(payload))}</td></tr>`
     : "";
   const suburbRow = payload.vehicleOwnerName?.trim()
     ? ""
-    : `<tr><td style="padding:12px 14px;font-size:13px;"><strong>Suburb</strong><br />${escapeBrandedEmailHtml(`${payload.suburb} NSW ${payload.postcode}`)}</td></tr>`;
+    : `<tr><td style="padding:12px 14px;font-size:13px;"><strong>Suburb</strong><br />${escapeBrandedEmailHtml(`${payload.suburb} ${ppiLocationState(payload)} ${payload.postcode}`)}</td></tr>`;
+  const locationRow = payload.vehicleOwnerName?.trim()
+    ? ""
+    : `<tr><td style="padding:12px 14px;font-size:13px;"><strong>Location</strong><br />${escapeBrandedEmailHtml(location || payload.addressLine || "—")}</td></tr>`;
 
   const firstName = escapeBrandedEmailHtml(
     ppiCustomerFirstName(payload.contactName),
@@ -132,7 +130,7 @@ export async function sendPrePurchaseCustomerConfirmationEmail(
   ${vinRow}
   ${colourRow}
   ${ownerRows}
-  <tr><td style="padding:12px 14px;font-size:13px;"><strong>Location</strong><br />${escapeBrandedEmailHtml(location || payload.addressLine || "—")}</td></tr>
+  ${locationRow}
 </table>
 ${buildPpiTaxInvoiceSummaryHtml(payload)}`;
 

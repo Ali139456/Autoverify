@@ -1,5 +1,6 @@
 import { sendContactFormEmail } from "@/lib/email";
 import { PPI_PRICE_INC_GST } from "./parse-booking-body";
+import { formatPpiVehicleAddress } from "./format-vehicle-address";
 import type { PrePurchaseBookingPayload } from "./types";
 
 function formatPayload(payload: PrePurchaseBookingPayload): string {
@@ -16,10 +17,9 @@ function formatPayload(payload: PrePurchaseBookingPayload): string {
     payload.vehicleOwnerPhone
       ? `Owner mobile: ${payload.vehicleOwnerPhone}`
       : null,
-    `Vehicle address: ${payload.addressLine || "—"}`,
     payload.vehicleOwnerName
-      ? null
-      : `Location: ${payload.addressLine || "—"}, ${payload.suburb} NSW ${payload.postcode}`,
+      ? `Vehicle address: ${formatPpiVehicleAddress(payload)}`
+      : `Location: ${formatPpiVehicleAddress(payload)}`,
     `Seller: ${payload.sellerType || "—"}`,
     payload.listingUrl ? `Listing: ${payload.listingUrl}` : null,
     `Notes: ${payload.accessNotes || "—"}`,

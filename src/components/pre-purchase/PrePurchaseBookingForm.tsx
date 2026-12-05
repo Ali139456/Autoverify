@@ -8,6 +8,17 @@ import {
 } from "@/lib/pre-purchase/vehicle-pricing";
 import { SYDNEY_PPI_SERVICES } from "@/lib/pre-purchase/sydney-ppi-services";
 
+const AU_LOCATION_STATES = [
+  "NSW",
+  "VIC",
+  "QLD",
+  "WA",
+  "SA",
+  "TAS",
+  "ACT",
+  "NT",
+] as const;
+
 const SELLER_OPTIONS = [
   { value: "private", label: "Private seller" },
   { value: "dealer", label: "Dealer" },
@@ -356,12 +367,53 @@ export function PrePurchaseBookingForm({
               />
             </label>
             <label className="block sm:col-span-2">
-              <span className={labelClass}>Address of vehicle</span>
+              <span className={labelClass}>Vehicle street address</span>
               <input
                 required
-                name="vehicleOwnerAddress"
+                name="vehicleOwnerStreet"
                 autoComplete="street-address"
-                placeholder="Street, suburb and NSW postcode (e.g. Mosman 2088)"
+                placeholder="2a Middle Head Rd"
+                className={fieldClass}
+              />
+            </label>
+            <label className="block sm:col-span-2 sm:max-w-md">
+              <span className={labelClass}>Suburb</span>
+              <input
+                required
+                name="vehicleOwnerSuburb"
+                autoComplete="address-level2"
+                placeholder="Mosman"
+                className={fieldClass}
+              />
+            </label>
+            <label className="block">
+              <span className={labelClass}>State</span>
+              <select
+                required
+                name="vehicleOwnerLocationState"
+                defaultValue="NSW"
+                className={fieldClass}
+              >
+                <option value="">—</option>
+                {AU_LOCATION_STATES.map((state) => (
+                  <option key={state} value={state}>
+                    {state}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className={labelClass}>Postcode</span>
+              <input
+                required
+                name="vehicleOwnerPostcode"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                placeholder="2088"
+                minLength={4}
+                maxLength={4}
+                pattern="[0-9]{4}"
+                title="4-digit Australian postcode"
                 className={fieldClass}
               />
             </label>

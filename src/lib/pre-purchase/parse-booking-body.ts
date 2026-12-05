@@ -9,6 +9,17 @@ import {
 /** Default Sydney passenger / SUV pre-purchase price (inc GST). */
 export const PPI_PRICE_INC_GST = 290;
 
+const AU_LOCATION_STATES = new Set([
+  "NSW",
+  "VIC",
+  "QLD",
+  "WA",
+  "SA",
+  "TAS",
+  "ACT",
+  "NT",
+]);
+
 export function isSydneyMetroPostcode(postcode: string): boolean {
   const trimmed = postcode.trim();
   const n = Number(trimmed);
@@ -104,11 +115,48 @@ export function parsePrePurchaseBookingBody(
   let suburb = clampText(body.suburb, 80);
   let postcode = clampText(body.postcode, 8);
   let addressLine = clampText(body.addressLine, 200);
+  let addressState = clampText(body.addressState, 8).toUpperCase();
   const vehicleOwnerName = clampText(body.vehicleOwnerName, 120);
   const vehicleOwnerPhone = clampText(body.vehicleOwnerPhone, 24);
+  const vehicleOwnerStreet = clampText(body.vehicleOwnerStreet, 200);
+  const vehicleOwnerSuburb = clampText(body.vehicleOwnerSuburb, 80);
+  const vehicleOwnerLocationState = clampText(
+    body.vehicleOwnerLocationState,
+    8,
+  ).toUpperCase();
+  const vehicleOwnerPostcode = clampText(body.vehicleOwnerPostcode, 8);
   const vehicleOwnerAddress = clampText(body.vehicleOwnerAddress, 300);
 
-  if (nationalFieldLayout && vehicleOwnerAddress) {
+  if (
+    nationalForm &&
+    (vehicleOwnerStreet ||
+      vehicleOwnerSuburb ||
+      vehicleOwnerPostcode ||
+      vehicleOwnerLocationState)
+  ) {
+    if (!vehicleOwnerName || !vehicleOwnerPhone.trim()) {
+      return { error: "Please complete the vehicle owner contact details." };
+    }
+    if (!vehicleOwnerStreet) {
+      return { error: "Enter the vehicle street address." };
+    }
+    if (!vehicleOwnerSuburb) {
+      return { error: "Enter the suburb." };
+    }
+    if (
+      !vehicleOwnerLocationState ||
+      !AU_LOCATION_STATES.has(vehicleOwnerLocationState)
+    ) {
+      return { error: "Select the state." };
+    }
+    if (!/^\d{4}$/.test(vehicleOwnerPostcode)) {
+      return { error: "Enter a valid 4-digit Australian postcode." };
+    }
+    addressLine = vehicleOwnerStreet;
+    suburb = vehicleOwnerSuburb;
+    postcode = vehicleOwnerPostcode;
+    addressState = vehicleOwnerLocationState;
+  } else if (nationalFieldLayout && vehicleOwnerAddress) {
     if (!vehicleOwnerName || !vehicleOwnerPhone.trim()) {
       return { error: "Please complete the vehicle owner contact details." };
     }
@@ -117,11 +165,15 @@ export function parsePrePurchaseBookingBody(
     suburb = parsedLoc.suburb;
     postcode = parsedLoc.postcode;
     addressLine = vehicleOwnerAddress;
+    addressState = addressState || "NSW";
   } else if (nationalFieldLayout && clampText(body.suburbPostcode, 120)) {
     const parsedLoc = parseSuburbPostcodeLine(String(body.suburbPostcode));
     if ("error" in parsedLoc) return parsedLoc;
     suburb = parsedLoc.suburb;
     postcode = parsedLoc.postcode;
+    addressState = addressState || "NSW";
+  } else if (nationalForm) {
+    return { error: "Enter the vehicle street address, suburb, state and postcode." };
   } else if (!suburb || !isSydneyMetroPostcode(postcode)) {
     return {
       error:
@@ -207,6 +259,7 @@ export function parsePrePurchaseBookingBody(
       suburb,
       postcode,
       addressLine,
+      addressState: addressState || "NSW",
       accessNotes,
       vehicleRego,
       vehicleColour,

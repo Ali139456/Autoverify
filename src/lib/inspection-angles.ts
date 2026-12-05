@@ -13,7 +13,7 @@ export const INSPECTION_ANGLES = [
   { id: "mirror_driver", label: "Driver side mirror" },
   { id: "front_right", label: "Front driver side guard" },
   { id: "roof", label: "Roof" },
-  { id: "wheel_left_front", label: "Front passenger tyre" },
+  { id: "wheel_left_front", label: "Wheel and Tyre — Front passenger side" },
   { id: "wheel_left_rear", label: "Wheel and Tyre — Rear passenger side" },
   { id: "wheel_right_rear", label: "Wheel and Tyre — Rear driver side" },
   { id: "wheel_right_front", label: "Wheel and Tyre — Front driver side" },

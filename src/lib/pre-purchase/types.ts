@@ -8,7 +8,10 @@ export type PrePurchaseBookingPayload = {
   vehicleOwnerPhone: string;
   suburb: string;
   postcode: string;
+  /** Street address only (vehicle / inspection location). */
   addressLine: string;
+  /** Australian state for inspection location (defaults to NSW in display when empty). */
+  addressState: string;
   accessNotes: string;
   vehicleRego: string;
   vehicleColour: string;
