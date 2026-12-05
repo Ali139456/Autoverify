@@ -4,7 +4,7 @@ export const PPI_CUSTOMER_BOOKING_HEADING =
 
 /** Customer confirmation email heading (web report header + Resend title). */
 export const PPI_BOOKING_RECEIVED_TITLE =
-  "Pre Purchase Inspection Booking received";
+  "Pre Purchase Inspection Booking";
 
 /** Quote-first booking request — success page and confirmation email. */
 export const PPI_REQUEST_FOLLOW_UP_MESSAGE =

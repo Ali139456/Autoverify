@@ -1,6 +1,9 @@
 import { getContactInboxEmail } from "@/lib/site-contact";
 import { getBaseUrl } from "@/lib/stripe";
-import { buildLavBookingConfirmationEmailHtml } from "./confirmation-email-template";
+import {
+  buildLavBookingConfirmationEmailHtml,
+  lavBookingConfirmationEmailHeading,
+} from "./confirmation-email-template";
 import type { LavBookingPayload, LavCaptureLink } from "./types";
 
 export async function sendLavBookingConfirmationEmail(input: {
@@ -55,7 +58,7 @@ export async function sendLavBookingConfirmationEmail(input: {
       from,
       to: [...recipients],
       reply_to: payload.contactEmail.trim(),
-      subject: `Asset verification ${payload.bookingRef} — confirmation`,
+      subject: lavBookingConfirmationEmailHeading(payload.bookingRef),
       html,
     }),
   });

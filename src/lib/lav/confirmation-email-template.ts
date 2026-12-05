@@ -13,6 +13,11 @@ const BRAND_BLUE = "#0073E3";
 const BRAND_NAVY = "#0f172a";
 const ACCENT_ORANGE = "#E87722";
 
+export function lavBookingConfirmationEmailHeading(bookingRef: string): string {
+  const ref = bookingRef.trim();
+  return `Lender Asset Verification booking confirmation - ${ref}`;
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -196,7 +201,7 @@ export function buildLavBookingConfirmationEmailHtml(input: {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light" />
-  <title>Lender asset verification booked</title>
+  <title>${escapeHtml(lavBookingConfirmationEmailHeading(payload.bookingRef))}</title>
 </head>
 <body style="margin:0;padding:0;background:#e8eef5;font-family:Arial,Helvetica,sans-serif;color:#334155;">
   <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#e8eef5;padding:28px 12px;">
@@ -221,8 +226,8 @@ export function buildLavBookingConfirmationEmailHtml(input: {
           </tr>
           <tr>
             <td style="background:#ffffff;padding:24px 32px 8px;border-left:1px solid #dbeafe;border-right:1px solid #dbeafe;">
-              <h1 style="margin:0;font-size:24px;line-height:1.25;color:${BRAND_NAVY};font-weight:800;">Booking confirmed</h1>
-              <p style="margin:14px 0 0;font-size:15px;line-height:1.65;color:#334155;">Thank you for booking with <strong style="color:${BRAND_BLUE};">Auto Verifi</strong>. Reference <strong>${escapeHtml(payload.bookingRef)}</strong>.</p>
+              <h1 style="margin:0;font-size:22px;line-height:1.3;color:${BRAND_NAVY};font-weight:800;">${escapeHtml(lavBookingConfirmationEmailHeading(payload.bookingRef))}</h1>
+              <p style="margin:14px 0 0;font-size:15px;line-height:1.65;color:#334155;">Thank you for booking with <strong style="color:${BRAND_BLUE};">Auto Verifi</strong>.</p>
               ${paymentBlock}
             </td>
           </tr>
