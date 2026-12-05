@@ -44,6 +44,12 @@ type UploadedPhoto = {
 };
 
 /** Safari reports non-JSON bodies from res.json() as "The string did not match the expected pattern." */
+function parseLavOdometerKm(raw: string): number | null {
+  const km = Number(raw.replace(/,/g, "").trim());
+  if (!Number.isFinite(km) || km <= 0) return null;
+  return km;
+}
+
 async function readJsonResponse<T extends object>(
   res: Response,
   fallback: string,
@@ -191,8 +197,11 @@ export function InspectionCapture({
     : "This usually takes about 5 minutes to complete.";
   const [odometerKm, setOdometerKm] = useState(initialOdometerKm);
   const [odometerSaved, setOdometerSaved] = useState(initialOdometerSaved);
-  const lavOdometerComplete = odometerSaved;
-  const [captureVin, setCaptureVin] = useState(initialVin);
+  const lavOdometerReady =
+    odometerSaved || parseLavOdometerKm(odometerKm) != null;
+  const [captureVin, setCaptureVin] = useState(() =>
+    lavDigital ? "" : initialVin,
+  );
   const [vinSaved, setVinSaved] = useState(false);
   const [conditionGrade, setConditionGrade] = useState<LavConditionChoice | "">(
     "",
@@ -253,6 +262,18 @@ export function InspectionCapture({
   }, [fetchPhotosFromServer, applyServerPhotos]);
 
   useEffect(() => {
+    if (lavDigital) {
+      const v = initialVin.trim().toUpperCase();
+      if (v.length >= 8) {
+        setCaptureVin(v);
+        setVinSaved(true);
+      }
+      return;
+    }
+    setCaptureVin(initialVin);
+  }, [lavDigital, initialVin]);
+
+  useEffect(() => {
     if (!lavDigital || !vehiclePrefilled) return;
     setVehicleLookupDone(true);
     void fetch(`/api/inspections/${token}/lav-details`, {
@@ -287,10 +308,6 @@ export function InspectionCapture({
       }>(res, "Vehicle lookup failed.");
       if (!res.ok) throw new Error(data.error ?? "Vehicle lookup failed.");
       if (data.vehicle) setVehicleSummary(data.vehicle);
-      if (data.vehicle?.vin) {
-        setCaptureVin(data.vehicle.vin);
-        setVinSaved(true);
-      }
       setVehicleLookupDone(true);
     } catch (err) {
       setError(inspectionErrorMessage(err, "Vehicle lookup failed."));
@@ -320,11 +337,10 @@ export function InspectionCapture({
     setVinSaved(true);
   }
 
-  async function saveLavOdometer() {
-    const km = Number(odometerKm.replace(/,/g, "").trim());
-    if (!Number.isFinite(km) || km <= 0) {
-      setError("Enter a valid odometer reading in km.");
-      return;
+  async function persistLavOdometerToReport() {
+    const km = parseLavOdometerKm(odometerKm);
+    if (km == null) {
+      throw new Error("Enter a valid odometer reading in km.");
     }
     setError(null);
     const res = await fetch(`/api/inspections/${token}/lav-details`, {
@@ -343,6 +359,14 @@ export function InspectionCapture({
       if (vinIndex >= 0 && !uploadedAngles.has("vin_plate")) {
         setStepIndex(vinIndex);
       }
+    }
+  }
+
+  async function saveLavOdometer() {
+    try {
+      await persistLavOdometerToReport();
+    } catch (err) {
+      setError(inspectionErrorMessage(err, "Could not save odometer."));
     }
   }
 
@@ -460,10 +484,13 @@ export function InspectionCapture({
             "Look up the vehicle by registration or VIN before submitting.",
           );
         }
-        if (!lavOdometerComplete) {
+        if (!lavOdometerReady) {
           throw new Error(
-            "Enter and save the odometer reading (km) before submitting.",
+            "Enter the odometer reading (km) before submitting.",
           );
+        }
+        if (!odometerSaved) {
+          await persistLavOdometerToReport();
         }
         if (!conditionGrade) {
           throw new Error(
@@ -525,7 +552,7 @@ export function InspectionCapture({
       setStepIndex(preferredStep);
       return;
     }
-    if (lavDigital && !lavOdometerComplete) {
+    if (lavDigital && !lavOdometerReady) {
       const dashboardIndex = angles.findIndex((angle) => angle.id === "dashboard");
       if (dashboardIndex >= 0) {
         persistCaptureStep(reportId, dashboardIndex);
@@ -548,23 +575,37 @@ export function InspectionCapture({
     : -1;
   const lavRegPapersMissing =
     lavOptionalRegStep >= 0 && !uploadedAngles.has("service_record");
+  const showSubmitScreen =
+    screen === "submit" &&
+    !doneMessage &&
+    (lavDigital ? completedCount > 0 : allPhotosComplete);
 
-  if (screen === "submit" && allPhotosComplete && !doneMessage) {
+  if (showSubmitScreen) {
     return (
-      <div className="inspect-capture-page mx-auto flex min-h-[100dvh] max-w-lg flex-col px-4 py-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
-        <Logo variant="onDark" height={36} linked={false} className="mb-8" />
-        <div className="flex flex-1 flex-col items-center justify-center text-center">
+      <div className="inspect-capture-page mx-auto flex min-h-[100dvh] max-w-lg flex-col overflow-y-auto px-4 py-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
+        <Logo variant="onDark" height={36} linked={false} className="mb-8 shrink-0" />
+        <div className="flex w-full flex-1 flex-col items-center text-center">
           <CheckCircle2 className="h-16 w-16 text-emerald-400" aria-hidden />
           <h1 className="mt-6 text-2xl font-extrabold tracking-tight text-white">
-            Ready to submit
+            {lavDigital && !allPhotosComplete
+              ? "Before you submit"
+              : "Ready to submit"}
           </h1>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-400">
             {lavDigital ? (
-              <>
-                All required images are uploaded. Submit to complete your asset
-                verification. Photos are date, time stamped and geo tagged on
-                your report.
-              </>
+              allPhotosComplete ? (
+                <>
+                  All required images are uploaded. Submit to complete your asset
+                  verification. Photos are date, time stamped and geo tagged on
+                  your report.
+                </>
+              ) : (
+                <>
+                  {completedCount} of {requiredAngles.length} required images
+                  uploaded. Enter odometer and overall condition below, then
+                  submit. You can return to add more photos first if you prefer.
+                </>
+              )
             ) : (
               <>
                 All {angles.length} photos are uploaded. Submit now to add
@@ -574,7 +615,7 @@ export function InspectionCapture({
           </p>
           {lavDigital ? (
             <div className="mt-6 w-full max-w-sm space-y-5 text-left">
-              {!lavOdometerComplete ? (
+              {!odometerSaved ? (
                 <div>
                   <label
                     htmlFor="lav-submit-odometer-km"
@@ -609,7 +650,8 @@ export function InspectionCapture({
                     </button>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                    Enter the reading from your dashboard photo, then tap Save.
+                    Enter the reading from your dashboard photo. Tap Save, or
+                    submit below — we save it with your inspection.
                   </p>
                 </div>
               ) : (
@@ -669,12 +711,29 @@ export function InspectionCapture({
           >
             Back to photos
           </button>
+          {lavDigital && !conditionGrade ? (
+            <p
+              className="mt-6 max-w-sm text-xs leading-relaxed text-amber-200/90"
+              role="status"
+            >
+              Choose overall vehicle condition (good, fair or poor) above to
+              enable submit.
+            </p>
+          ) : null}
+          {lavDigital && conditionGrade && !lavOdometerReady ? (
+            <p
+              className="mt-6 max-w-sm text-xs leading-relaxed text-amber-200/90"
+              role="status"
+            >
+              Enter your dashboard odometer (km) above to enable submit.
+            </p>
+          ) : null}
           <button
             type="button"
             onClick={() => void submitInspection()}
             disabled={
               submitting ||
-              (lavDigital && (!conditionGrade || !lavOdometerComplete))
+              (lavDigital && (!conditionGrade || !lavOdometerReady))
             }
             className="mt-3 inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent-600 to-accent-500 px-6 py-4 text-base font-bold text-white shadow-lg shadow-accent-900/40 transition hover:from-accent-500 hover:to-accent-400 disabled:opacity-50"
           >
@@ -903,6 +962,7 @@ export function InspectionCapture({
               <div className="mt-2 flex gap-2">
                 <input
                   id="lav-capture-vin"
+                  name="lav-transcribed-vin"
                   value={captureVin}
                   style={{ textTransform: "uppercase" }}
                   onChange={(e) => {
@@ -910,6 +970,12 @@ export function InspectionCapture({
                     setVinSaved(false);
                   }}
                   placeholder="17-character VIN"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  data-lpignore="true"
+                  data-1p-ignore
                   className="min-w-0 flex-1 rounded-lg border border-white/15 bg-ink-950 px-3 py-2 text-sm text-white"
                 />
                 <button
@@ -1044,17 +1110,19 @@ export function InspectionCapture({
 
       {!allPhotosComplete ? (
         <>
-          {!lavDigital ? (
-            <p className="mt-4 text-center text-xs text-slate-500">
-              You can submit once at least one photo has uploaded. If one image
-              fails, skip it and submit the rest.
-            </p>
-          ) : null}
           <button
             type="button"
-            onClick={() => void submitInspection()}
+            onClick={() => {
+              if (lavDigital) {
+                setError(null);
+                setScreen("submit");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+              }
+              void submitInspection();
+            }}
             disabled={submitting || completedCount === 0}
-            className={`inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent-600 to-accent-500 px-5 py-3.5 text-sm font-bold text-white transition hover:from-accent-500 hover:to-accent-400 disabled:opacity-50 ${lavDigital ? "mt-4" : "mt-3"}`}
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent-600 to-accent-500 px-5 py-3.5 text-sm font-bold text-white transition hover:from-accent-500 hover:to-accent-400 disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -1064,13 +1132,13 @@ export function InspectionCapture({
             {submitting
               ? "Submitting…"
               : lavDigital
-                ? "Submit images"
+                ? "Continue to submit"
                 : "Submit inspection"}
           </button>
           {lavDigital ? (
             <p className="mt-2 text-center text-xs leading-relaxed text-slate-500">
-              Enter odometer and VIN readings where prompted. You will choose
-              overall condition (good, fair or poor) before final submit.
+              Next: enter odometer (km) and choose overall condition (good, fair
+              or poor).
             </p>
           ) : null}
         </>

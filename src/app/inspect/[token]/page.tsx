@@ -9,6 +9,12 @@ import {
   resolveInspectionAnglesForReport,
 } from "@/lib/inspection-angles";
 import { getReport } from "@/lib/store";
+import {
+  lavInspectInitialCaptureVin,
+  lavInspectInitialLookupIdentifier,
+  lavInspectInitialOdometerKm,
+  lavCaptureOdometerWasSavedOnLink,
+} from "@/lib/lav/lav-capture-fields";
 
 export default async function InspectPage({
   params,
@@ -59,25 +65,29 @@ export default async function InspectPage({
       lavDigital={lavDigital}
       vehiclePrefilled={vehiclePrefilled}
       initialLookupIdentifier={
-        report?.vehicle.rego?.trim() ||
-        report?.lavVerification?.rego?.trim() ||
-        report?.vehicle.vin?.trim() ||
-        ""
+        lavDigital
+          ? lavInspectInitialLookupIdentifier(report)
+          : report?.vehicle.rego?.trim() ||
+            report?.lavVerification?.rego?.trim() ||
+            report?.vehicle.vin?.trim() ||
+            ""
       }
       initialLookupState={report?.vehicle.state ?? "NSW"}
       initialVin={
-        report?.lavVerification?.vin?.trim() ||
-        report?.vehicle.vin?.trim() ||
-        ""
+        lavDigital
+          ? lavInspectInitialCaptureVin(report)
+          : report?.lavVerification?.vin?.trim() ||
+            report?.vehicle.vin?.trim() ||
+            ""
       }
       initialOdometerKm={
-        report?.vehicle.odometer != null ? String(report.vehicle.odometer) : ""
+        lavDigital
+          ? lavInspectInitialOdometerKm(report)
+          : report?.vehicle.odometer != null
+            ? String(report.vehicle.odometer)
+            : ""
       }
-      initialOdometerSaved={Boolean(
-        report?.vehicle.odometer != null &&
-          (report.vehicle.odometerSource?.toLowerCase().includes("capture") ??
-            false),
-      )}
+      initialOdometerSaved={lavCaptureOdometerWasSavedOnLink(report)}
       initialPhotos={inspection.photos.map((photo) => ({
         angle: photo.angle,
         label: photo.label,

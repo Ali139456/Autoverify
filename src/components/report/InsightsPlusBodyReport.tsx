@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Camera } from "lucide-react";
 import {
   getInspectionPhotoUrl,
   formatReportReference,
@@ -16,20 +15,26 @@ import { ReportShell } from "./ReportShell";
 import { InspectionPhotoEvidenceCaption } from "./InspectionPhotoEvidence";
 import { ReportGuidedPhotoDisclaimer } from "./ReportGuidedPhotoDisclaimer";
 import { chunkWalkaroundPhotosForPrint } from "@/lib/walkaround-photo-layout";
+import {
+  INSIGHTS_PLUS_MISSING_PHOTO_LABEL,
+  buildInsightsPlusWalkaroundSlots,
+  type InsightsPlusPhotoSlot,
+} from "@/lib/insights-plus-photo-slots";
 
 function PhotoTile({
-  photo,
+  slot,
   showAngleLabel = true,
   showRecordOnlyTileMarker = true,
 }: {
-  photo: InspectionPhoto;
+  slot: InsightsPlusPhotoSlot;
   showAngleLabel?: boolean;
   showRecordOnlyTileMarker?: boolean;
 }) {
-  const url = getInspectionPhotoUrl(photo);
+  const photo = slot.photo;
+  const url = photo ? getInspectionPhotoUrl(photo) : null;
   const tileLabel = formatInspectionPhotoTileLabel(
-    getInspectionAngleLabel(photo.angle),
-    photo.angle,
+    getInspectionAngleLabel(slot.angleId),
+    slot.angleId,
     { recordOnlyMarker: showRecordOnlyTileMarker },
   );
   const imageAlt = showAngleLabel ? tileLabel : "Condition verification photo";
@@ -44,9 +49,9 @@ function PhotoTile({
             className="max-h-[200px] w-full max-w-full object-contain object-center sm:max-h-[240px]"
           />
         ) : (
-          <div className="flex h-full min-h-[180px] w-full items-center justify-center text-slate-400 sm:min-h-[220px]">
-            <Camera className="h-6 w-6" aria-hidden />
-          </div>
+          <p className="report-photo-missing-label px-3 text-center text-[11px] font-medium leading-snug text-slate-500 sm:text-xs">
+            {INSIGHTS_PLUS_MISSING_PHOTO_LABEL}
+          </p>
         )}
       </div>
       <figcaption className="border-t border-slate-200 px-2 py-1.5">
@@ -55,7 +60,7 @@ function PhotoTile({
             {tileLabel}
           </p>
         ) : null}
-        <InspectionPhotoEvidenceCaption photo={photo} />
+        {photo ? <InspectionPhotoEvidenceCaption photo={photo} /> : null}
       </figcaption>
     </figure>
   );
@@ -64,6 +69,7 @@ function PhotoTile({
 function PhotoGroup({
   title,
   photos,
+  slots,
   note,
   gridClassName,
   showAngleLabels = true,
@@ -72,7 +78,8 @@ function PhotoGroup({
   showRecordOnlyTileMarker = true,
 }: {
   title?: string;
-  photos: InspectionPhoto[];
+  photos?: InspectionPhoto[];
+  slots?: InsightsPlusPhotoSlot[];
   note?: string;
   gridClassName?: string;
   showAngleLabels?: boolean;
@@ -80,10 +87,16 @@ function PhotoGroup({
   showRecordOnlyFootnote?: boolean;
   showRecordOnlyTileMarker?: boolean;
 }) {
-  if (photos.length === 0) return null;
+  const tiles: InsightsPlusPhotoSlot[] =
+    slots ??
+    (photos ?? []).map((photo) => ({
+      angleId: photo.angle,
+      photo,
+    }));
+  if (tiles.length === 0) return null;
   const hasRecordOnlyPhoto =
     showRecordOnlyFootnote &&
-    photos.some((photo) => isRecordOnlyInspectionPhoto(photo.angle));
+    tiles.some((tile) => isRecordOnlyInspectionPhoto(tile.angleId));
   return (
     <div className="report-inspection-photos">
       {title ? (
@@ -100,10 +113,10 @@ function PhotoGroup({
           "report-photo-grid mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
         }
       >
-        {photos.map((photo) => (
+        {tiles.map((slot) => (
           <PhotoTile
-            key={`${photo.angle}-${photo.uploadedAt}`}
-            photo={photo}
+            key={slot.photo ? `${slot.angleId}-${slot.photo.uploadedAt}` : slot.angleId}
+            slot={slot}
             showAngleLabel={showAngleLabels}
             showRecordOnlyTileMarker={showRecordOnlyTileMarker}
           />
@@ -157,9 +170,7 @@ export function InsightsPlusBodyReport({
   const { vehicle } = report;
   const vehicleTitle = `${vehicle.make} ${vehicle.model} ${vehicle.variant} ${vehicle.year}`.trim();
 
-  const walkaroundPhotos = photos.filter(
-    (photo) => !isRecordOnlyInspectionPhoto(photo.angle),
-  );
+  const walkaroundSlots = buildInsightsPlusWalkaroundSlots(photos);
   const additionalPhotos = photos.filter((photo) =>
     isRecordOnlyInspectionPhoto(photo.angle),
   );
@@ -169,7 +180,7 @@ export function InsightsPlusBodyReport({
     reportReference: formatReportReference(report.vehicle),
   };
   const disclaimerOnLastSheet = additionalPhotos.length === 0;
-  const walkaroundChunks = chunkWalkaroundPhotosForPrint(walkaroundPhotos);
+  const walkaroundChunks = chunkWalkaroundPhotosForPrint(walkaroundSlots);
 
   return (
     <>
@@ -213,12 +224,6 @@ export function InsightsPlusBodyReport({
                       </div>
                     ) : null}
 
-                    {photos.length === 0 ? (
-                      <p className="text-sm text-slate-500">
-                        Complete the guided photo capture to show current condition
-                        images in this report.
-                      </p>
-                    ) : null}
                   </>
                 ) : (
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
@@ -226,7 +231,7 @@ export function InsightsPlusBodyReport({
                   </p>
                 )}
 
-                <PhotoGroup photos={chunk} showAngleLabels />
+                <PhotoGroup slots={chunk} showAngleLabels />
 
                 {disclaimerOnLastSheet && isLastWalkaround ? (
                   <>

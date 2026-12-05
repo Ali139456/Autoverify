@@ -110,7 +110,9 @@ export async function listLavBookings(limit = 200): Promise<LavBookingRecord[]> 
     .order("created_at", { ascending: false })
     .limit(limit);
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    throw new Error(error.message);
+  }
   return (data ?? []).map((row) => rowToRecord(row as LavBookingRow));
 }
 

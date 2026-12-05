@@ -4,7 +4,7 @@ import {
 } from "./contact-email-template";
 import {
   buildInspectionDamageFollowUpEmailHtml,
-  insightsPlusReportEmailSubject,
+  insightsPlusConditionImagesEmailHeading,
   buildInspectionPhotosUpdatedEmailHtml,
   LAV_DIGITAL_SELF_INSPECTION_EMAIL_HEADING,
 } from "./inspection-notification-email-template";
@@ -159,9 +159,7 @@ export async function sendInspectionPhotosUpdatedEmail(
       : damageAnalysisReady
         ? `Lender asset verification report updated — ${vehicleLabel}${regoSuffix}`
         : `Lender asset verification photos received — ${vehicleLabel}${regoSuffix}`
-    : damageAnalysisReady
-      ? `Inspection photos added — ${vehicleLabel}${regoSuffix}`
-      : `AI damage analysis still processing — ${vehicleLabel}${regoSuffix}`;
+    : insightsPlusConditionImagesEmailHeading(vehicleLabel, regoSuffix);
 
   const html = buildInspectionPhotosUpdatedEmailHtml({
     isLav,
@@ -219,7 +217,6 @@ export async function sendInspectionDamageFollowUpEmail(
   const damageReady = Boolean(
     report.damageAnalysisCompletedAt || report.damage,
   );
-  const photosOnlyReady = !damageReady && !report.lavContext;
   const isLav = Boolean(report.lavContext);
   const lavDigitalSelfInspection =
     report.lavContext?.inspectionType === "digital";
@@ -228,9 +225,7 @@ export async function sendInspectionDamageFollowUpEmail(
     ? lavDigitalSelfInspection
       ? `${LAV_DIGITAL_SELF_INSPECTION_EMAIL_HEADING} — ${vehicleLabel}${regoSuffix}`
       : `Your lender asset verification report is ready — ${vehicleLabel}${regoSuffix}`
-    : photosOnlyReady
-      ? `Inspection photos received — updated report ready — ${vehicleLabel}${regoSuffix}`
-      : insightsPlusReportEmailSubject(vehicleLabel, regoSuffix);
+    : insightsPlusConditionImagesEmailHeading(vehicleLabel, regoSuffix);
 
   const html = buildInspectionDamageFollowUpEmailHtml({
     isLav,

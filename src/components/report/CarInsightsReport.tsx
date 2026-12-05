@@ -303,7 +303,8 @@ export function CarInsightsReport({
 
               vehicleTitle={vehicleTitle}
 
-              className="report-hero-image relative order-1 aspect-[16/10] min-h-[220px] h-full w-full sm:min-h-[240px] lg:order-2 lg:aspect-auto lg:min-h-[280px]"
+              className="report-hero-image relative order-1 min-h-[220px] w-full sm:min-h-[240px] lg:order-2 lg:min-h-0 lg:self-stretch"
+              imageClassName="report-hero-image-photo mx-auto block h-auto w-full max-h-[min(280px,100%)] object-contain object-[center_22%]"
 
             />
 

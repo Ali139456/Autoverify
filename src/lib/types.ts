@@ -226,6 +226,8 @@ export type LavVerificationSummary = {
   state: AustralianState | null;
   identifiersMatched: boolean;
   autograbSource: "live" | "manual" | "demo";
+  /** True when the vendor typed and saved the VIN from the identification photo on the capture link. */
+  vinConfirmedFromCapture?: boolean;
 };
 
 export interface VehicleReport {

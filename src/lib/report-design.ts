@@ -129,7 +129,13 @@ export function reportInsightCopy(text: string): string {
     .replace(/\bManufacturer's warranty\b/gi, "Manufacturer's\u00A0warranty")
     .replace(/\bFinance owing\b/gi, "Finance\u00A0owing")
     .replace(/\bEncumbered\b/g, "Encumbered")
-    .replace(/\bCheck state specific\b/gi, "Check\u00A0state\u00A0specific");
+    .replace(/\bCheck state specific\b/gi, "Check\u00A0state\u00A0specific")
+    .replace(/\bservicing\/repair requirements\./gi, "servicing/repair\u00A0requirements.")
+    .replace(/\brequirements\./gi, "requirements\u00A0.")
+    .replace(
+      /\bCheck state specific requirements\./gi,
+      "Check\u00A0state\u00A0specific\u00A0requirements.",
+    );
 }
 
 /** Ride share tile footer — split so narrow cards keep “Check state specific” on one line. */

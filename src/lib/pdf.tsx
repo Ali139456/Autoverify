@@ -38,6 +38,11 @@ import {
   isRecordOnlyInspectionPhoto,
 } from "./inspection-angles";
 import {
+  buildInsightsPlusWalkaroundSlots,
+  INSIGHTS_PLUS_MISSING_PHOTO_LABEL,
+  type InsightsPlusPhotoSlot,
+} from "./insights-plus-photo-slots";
+import {
   GUIDED_PHOTOGRAPHIC_ASSESSMENT_DISCLAIMER_BODY,
   GUIDED_PHOTOGRAPHIC_ASSESSMENT_DISCLAIMER_TITLE,
 } from "./guided-photo-disclaimer";
@@ -857,10 +862,7 @@ function PdfInsightCard({
                     <Text
                       key={`${line.variant}-${lineIndex}-${line.text.slice(0, 12)}`}
                       style={{
-                        fontSize:
-                          insight.id === "rideshare"
-                            ? PDF_INSIGHT_BODY_SM
-                            : PDF_INSIGHT_BODY,
+                        fontSize: PDF_INSIGHT_BODY,
                         fontFamily: PDF_SANS,
                         color: pdfRideShareLineColor(line.variant),
                         marginTop: lineIndex === 0 ? 0 : isRideshare ? 1 : 2,
@@ -890,10 +892,10 @@ function PdfInsightCard({
                   {insight.detail ? (
                     <Text
                       style={{
-                        fontSize: 7.5,
+                        fontSize: PDF_INSIGHT_BODY_SM,
                         color: RIDE_SHARE_ORANGE,
                         fontFamily: PDF_SANS,
-                        lineHeight: 1.35,
+                        lineHeight: PDF_INSIGHT_LINE,
                         textAlign: "left",
                         width: "100%",
                       }}
@@ -905,10 +907,10 @@ function PdfInsightCard({
                     <Text
                       style={{
                         marginTop: 3,
-                        fontSize: 7.5,
+                        fontSize: PDF_INSIGHT_BODY_SM,
                         color: RIDE_SHARE_ORANGE,
                         fontFamily: PDF_SANS,
-                        lineHeight: 1.35,
+                        lineHeight: PDF_INSIGHT_LINE,
                         textAlign: "left",
                         width: "100%",
                       }}
@@ -1941,6 +1943,7 @@ function pdfPhotoTileWidth(countInRow: number): string {
 function PdfPhotoGroup({
   title,
   photos,
+  slots,
   note,
   photoImageHeight = 64,
   photoObjectFit = "cover",
@@ -1950,7 +1953,8 @@ function PdfPhotoGroup({
   showRecordOnlyTileMarker = true,
 }: {
   title?: string;
-  photos: InspectionPhoto[];
+  photos?: InspectionPhoto[];
+  slots?: InsightsPlusPhotoSlot[];
   note?: string;
   photoImageHeight?: number;
   photoObjectFit?: "cover" | "contain";
@@ -1960,10 +1964,16 @@ function PdfPhotoGroup({
   showRecordOnlyFootnote?: boolean;
   showRecordOnlyTileMarker?: boolean;
 }) {
-  if (photos.length === 0) return null;
+  const tiles: InsightsPlusPhotoSlot[] =
+    slots ??
+    (photos ?? []).map((photo) => ({
+      angleId: photo.angle,
+      photo,
+    }));
+  if (tiles.length === 0) return null;
   const hasRecordOnlyPhoto =
     showRecordOnlyFootnote &&
-    photos.some((photo) => isRecordOnlyInspectionPhoto(photo.angle));
+    tiles.some((tile) => isRecordOnlyInspectionPhoto(tile.angleId));
   return (
     <View style={[styles.section, { marginTop: 10 }]}>
       {title ? <Text style={styles.sectionTitle}>{title}</Text> : null}
@@ -1971,22 +1981,31 @@ function PdfPhotoGroup({
         <Text style={[styles.para, { marginTop: 2, fontSize: 6.5 }]}>{note}</Text>
       ) : null}
       <View style={styles.photoGrid}>
-        {chunkFactoryFeatures(photos, columnsPerRow).map((row, rowIndex) => (
+        {chunkFactoryFeatures(tiles, columnsPerRow).map((row, rowIndex) => (
           <View key={rowIndex} style={styles.photoRow} wrap={false}>
-            {row.map((photo, i) => {
-              const url = resolvePdfImageSrc(getInspectionPhotoUrl(photo));
-              const evidenceLines = formatInspectionPhotoEvidenceLines(photo);
+            {row.map((tile, i) => {
+              const photo = tile.photo;
+              const url = photo
+                ? resolvePdfImageSrc(getInspectionPhotoUrl(photo))
+                : null;
+              const evidenceLines = photo
+                ? formatInspectionPhotoEvidenceLines(photo)
+                : [];
               const baseLabel = showRecordOnlyTileMarker
                 ? formatInspectionPhotoTileLabel(
-                    getInspectionAngleLabel(photo.angle),
-                    photo.angle,
+                    getInspectionAngleLabel(tile.angleId),
+                    tile.angleId,
                   )
-                : getInspectionAngleLabel(photo.angle);
+                : getInspectionAngleLabel(tile.angleId);
               const label = baseLabel;
               const tileWidth = pdfPhotoTileWidth(columnsPerRow);
               return (
                 <View
-                  key={`${photo.angle}-${photo.uploadedAt}`}
+                  key={
+                    photo
+                      ? `${tile.angleId}-${photo.uploadedAt}`
+                      : tile.angleId
+                  }
                   style={[
                     styles.photoTile,
                     { width: tileWidth },
@@ -2008,7 +2027,9 @@ function PdfPhotoGroup({
                             height: photoImageHeight,
                             objectFit: photoObjectFit,
                             objectPosition:
-                              photo.angle === "front" ? "center 18%" : "center",
+                              tile.angleId === "front"
+                                ? "center 18%"
+                                : "center",
                           },
                         ]}
                       />
@@ -2016,9 +2037,26 @@ function PdfPhotoGroup({
                       <View
                         style={[
                           styles.photoImage,
-                          { height: photoImageHeight, backgroundColor: LIGHT },
+                          {
+                            height: photoImageHeight,
+                            backgroundColor: LIGHT,
+                            justifyContent: "center",
+                            alignItems: "center",
+                            paddingHorizontal: 4,
+                          },
                         ]}
-                      />
+                      >
+                        <Text
+                          style={{
+                            fontSize: 6.5,
+                            color: GREY,
+                            textAlign: "center",
+                            lineHeight: 1.35,
+                          }}
+                        >
+                          {INSIGHTS_PLUS_MISSING_PHOTO_LABEL}
+                        </Text>
+                      </View>
                     )}
                   </View>
                   {showAngleLabels ? (
@@ -2088,9 +2126,7 @@ function InsightsPlusWalkaroundPhotosPage({
 }) {
   const { vehicle } = report;
   const vehicleTitle = `${vehicle.make} ${vehicle.model} ${vehicle.variant} ${vehicle.year}`.trim();
-  const walkaroundPhotos = photos.filter(
-    (photo) => !isRecordOnlyInspectionPhoto(photo.angle),
-  );
+  const walkaroundSlots = buildInsightsPlusWalkaroundSlots(photos);
 
   return (
     <PdfPageShell report={report} pageLabel={pageLabel}>
@@ -2101,15 +2137,8 @@ function InsightsPlusWalkaroundPhotosPage({
           <Text style={styles.plusSub}>Condition verification</Text>
         </View>
 
-        {photos.length === 0 ? (
-          <Text style={[styles.para, { marginTop: 12 }]}>
-            Guided condition photos will appear here once the mobile capture is
-            completed.
-          </Text>
-        ) : null}
-
         <PdfPhotoGroup
-          photos={walkaroundPhotos}
+          slots={walkaroundSlots}
           photoImageHeight={80}
           photoObjectFit="cover"
           showAngleLabels

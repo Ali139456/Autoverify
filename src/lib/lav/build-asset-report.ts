@@ -98,6 +98,7 @@ export async function createLavAssetReport(input: {
     if (lookupInput && lavAssetSupportsAutoGrabLookup(asset.type)) {
       const lookup = await lookupVehicle(lookupInput.query, lookupInput.state);
       verification = verificationFromLookup(lookup, asset);
+      const digitalCapture = lavContext.inspectionType === "digital";
       report = {
         id: reportId,
         createdAt: new Date().toISOString(),
@@ -116,6 +117,9 @@ export async function createLavAssetReport(input: {
             asset.rego.trim().split(/\s+/)[0] ||
             lookup.vehicle.rego ||
             "",
+          ...(digitalCapture
+            ? { odometer: null, odometerSource: null }
+            : {}),
         },
         registration: lookup.registration,
         valuation: lookup.valuation,

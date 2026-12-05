@@ -26,6 +26,7 @@ import {
   countVehicleReportPages,
   FACTORY_FEATURES_PER_PRINT_SHEET,
 } from "@/lib/report-page-count";
+import { countInsightsPlusWalkaroundSlots } from "@/lib/insights-plus-photo-slots";
 import { countWalkaroundPrintSheets } from "@/lib/walkaround-photo-layout";
 import { hasVehicleSpecContent } from "@/lib/vehicle-spec-sheet";
 import { VehicleSpecReportPage } from "@/components/report/VehicleSpecReportPage";
@@ -52,9 +53,11 @@ export function SampleReportLayout({ tier }: { tier: ReportTier }) {
   const hasAdditionalInspectionPhotos = samplePhotos.some(
     (photo) => isRecordOnlyInspectionPhoto(photo.angle),
   );
-  const walkaroundPhotoCount = samplePhotos.filter(
-    (photo) => !isRecordOnlyInspectionPhoto(photo.angle),
-  ).length;
+  const walkaroundPhotoCount = includesDamage
+    ? countInsightsPlusWalkaroundSlots()
+    : samplePhotos.filter(
+        (photo) => !isRecordOnlyInspectionPhoto(photo.angle),
+      ).length;
   const factoryFeatureCount = report.vehicleSpec?.factoryFeatures.length ?? 0;
   const pageCount = countVehicleReportPages(
     includesDamage,

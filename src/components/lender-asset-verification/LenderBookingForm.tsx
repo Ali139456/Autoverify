@@ -142,9 +142,6 @@ export const LenderBookingForm = forwardRef<
   const [confirmLender, setConfirmLender] = useState(false);
   const [confirmTerms, setConfirmTerms] = useState(false);
   const [doneRef, setDoneRef] = useState("");
-  const [doneCaptureLinks, setDoneCaptureLinks] = useState<
-    { assetIndex: number; inspectUrl: string; label: string }[]
-  >([]);
   const [submitting, setSubmitting] = useState(false);
   const [stepError, setStepError] = useState("");
   const invoiceAccount = normalizePromoCode(promoCode) === LAV_INVOICE_PROMO;
@@ -346,7 +343,6 @@ export const LenderBookingForm = forwardRef<
         return;
       }
       setDoneRef(data.bookingRef ?? "");
-      setDoneCaptureLinks(data.captureLinks ?? []);
       goTo(6, "replace");
     } catch (err) {
       const apiMessage =
@@ -976,8 +972,7 @@ export const LenderBookingForm = forwardRef<
                     <br />
                     You will be invoiced separately — no payment is required now.
                   </>
-                ) : null}
-                {doneCaptureLinks.length > 0 ? null : inspectionType.startsWith("Digital") ? (
+                ) : inspectionType.startsWith("Digital") ? (
                   <>
                     <br />
                     After card payment, confirmation and capture links are emailed
@@ -991,24 +986,6 @@ export const LenderBookingForm = forwardRef<
                   </>
                 )}
               </p>
-              {doneCaptureLinks.length > 0 ? (
-                <ul
-                  style={{
-                    textAlign: "left",
-                    marginTop: 20,
-                    color: "var(--muted)",
-                    fontSize: "0.92rem",
-                  }}
-                >
-                  {doneCaptureLinks.map((link) => (
-                    <li key={link.inspectUrl} style={{ marginBottom: 10 }}>
-                      <strong>
-                        Asset {link.assetIndex}: {link.label}
-                      </strong>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
               <button
                 type="button"
                 className="btn btn-light"

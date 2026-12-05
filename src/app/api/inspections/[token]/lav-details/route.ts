@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { lookupVehicle } from "@/lib/autograb";
 import { getInspectionByToken, isInspectionExpired } from "@/lib/inspections";
+import {
+  LAV_CAPTURE_ODOMETER_SOURCE,
+  lavCaptureOdometerWasSavedOnLink,
+} from "@/lib/lav/lav-capture-fields";
 import type { LavConditionGrade } from "@/lib/lav/lav-report-view";
 import { getReport, updateReport } from "@/lib/store";
 import type { AustralianState, VehicleReport } from "@/lib/types";
@@ -44,22 +48,39 @@ function applyLookupToPatch(
   captureVin: string | null,
   patch: Parameters<typeof updateReport>[1],
 ) {
-  patch.vehicle = {
+  const prior = report.lavVerification;
+  const keepCaptureVin = Boolean(prior?.vinConfirmedFromCapture) && !captureVin;
+  const mergedVehicle = {
     ...(patch.vehicle ?? report.vehicle),
     ...lookup.vehicle,
     vin:
       captureVin ??
-      (patch.vehicle as typeof report.vehicle | undefined)?.vin ??
-      lookup.vehicle.vin,
-    odometer:
-      (patch.vehicle as typeof report.vehicle | undefined)?.odometer ??
-      report.vehicle.odometer,
-    odometerSource:
-      (patch.vehicle as typeof report.vehicle | undefined)?.odometerSource ??
-      report.vehicle.odometerSource,
+      (keepCaptureVin
+        ? report.vehicle.vin
+        : ((patch.vehicle as typeof report.vehicle | undefined)?.vin ??
+          lookup.vehicle.vin)),
+  };
+  const odometerCandidate = {
+    lavContext: report.lavContext,
+    vehicle: {
+      odometer:
+        (patch.vehicle as typeof report.vehicle | undefined)?.odometer ??
+        report.vehicle.odometer,
+      odometerSource:
+        (patch.vehicle as typeof report.vehicle | undefined)?.odometerSource ??
+        report.vehicle.odometerSource,
+    },
+  };
+  patch.vehicle = {
+    ...mergedVehicle,
+    ...(lavCaptureOdometerWasSavedOnLink(odometerCandidate)
+      ? {
+          odometer: odometerCandidate.vehicle.odometer,
+          odometerSource: odometerCandidate.vehicle.odometerSource,
+        }
+      : { odometer: null, odometerSource: null }),
   };
   patch.registration = lookup.registration;
-  const prior = report.lavVerification;
   patch.lavVerification = {
     vehicleMake: lookup.vehicle.make,
     vehicleModel: lookup.vehicle.model,
@@ -73,12 +94,18 @@ function applyLookupToPatch(
     buildOrCompliance: lookup.vehicle.year
       ? String(lookup.vehicle.year)
       : (prior?.buildOrCompliance ?? null),
-    vin: captureVin ?? lookup.vehicle.vin ?? prior?.vin ?? null,
+    vin: captureVin
+      ?? (keepCaptureVin ? prior?.vin ?? report.vehicle.vin : lookup.vehicle.vin)
+      ?? prior?.vin
+      ?? null,
     rego: lookup.vehicle.rego ?? prior?.rego ?? null,
     state: lookup.vehicle.state ?? prior?.state ?? null,
     colour: lookup.vehicle.colour ?? prior?.colour ?? null,
     identifiersMatched: true,
     autograbSource: process.env.AUTOGRAB_API_KEY ? "live" : "demo",
+    vinConfirmedFromCapture: captureVin
+      ? true
+      : (prior?.vinConfirmedFromCapture ?? false),
   };
 }
 
@@ -170,6 +197,7 @@ export async function POST(
         autograbSource: "manual",
       }),
       vin: captureVin,
+      vinConfirmedFromCapture: true,
       identifiersMatched: true,
     };
   }
@@ -186,7 +214,7 @@ export async function POST(
       patch.vehicle = {
         ...(patch.vehicle ?? report.vehicle),
         odometer: Math.round(km),
-        odometerSource: "Odometer reading supplied during image capture.",
+        odometerSource: LAV_CAPTURE_ODOMETER_SOURCE,
       };
     }
   }

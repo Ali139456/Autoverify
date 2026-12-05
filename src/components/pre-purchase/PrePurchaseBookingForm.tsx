@@ -372,7 +372,7 @@ export function PrePurchaseBookingForm({
                 required
                 name="vehicleOwnerStreet"
                 autoComplete="street-address"
-                placeholder="2a Middle Head Rd"
+                placeholder="Street address"
                 className={fieldClass}
               />
             </label>
@@ -382,7 +382,7 @@ export function PrePurchaseBookingForm({
                 required
                 name="vehicleOwnerSuburb"
                 autoComplete="address-level2"
-                placeholder="Mosman"
+                placeholder="Suburb"
                 className={fieldClass}
               />
             </label>
@@ -409,7 +409,7 @@ export function PrePurchaseBookingForm({
                 name="vehicleOwnerPostcode"
                 inputMode="numeric"
                 autoComplete="postal-code"
-                placeholder="2088"
+                placeholder="Postcode"
                 minLength={4}
                 maxLength={4}
                 pattern="[0-9]{4}"

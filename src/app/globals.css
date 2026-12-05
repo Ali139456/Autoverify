@@ -585,7 +585,7 @@ html.dark body {
 }
 
 .report-view .report-insight-card {
-  overflow: hidden;
+  overflow: visible;
   max-width: 100%;
 }
 
@@ -596,11 +596,21 @@ html.dark body {
 }
 
 .report-view .report-insight-card p:not(.report-insight-card-title),
-.report-view .report-insight-card li {
+.report-view .report-insight-card li,
+.report-view .report-insight-card .report-insight-advisory,
+.report-view .report-insight-card .report-insight-link {
   min-width: 0;
   max-width: 100%;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.report-view .report-insight-card a,
+.report-view .report-insight-card span {
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .report-view .report-insight-card a {
@@ -621,7 +631,8 @@ html.dark body {
 
 .report-view .report-insight-card[data-insight-id="rideshare"],
 .report-view .report-insight-card[data-insight-id="servicing-guidelines"],
-.report-view .report-insight-card[data-insight-id="warranty-status"] {
+.report-view .report-insight-card[data-insight-id="warranty-status"],
+.report-view .report-insight-card[data-insight-id="recall"] {
   min-height: 7.75rem;
   height: auto;
   padding-bottom: 0.5rem;
@@ -629,9 +640,15 @@ html.dark body {
 
 .report-view .report-insight-card[data-insight-id="rideshare"] p,
 .report-view .report-insight-card[data-insight-id="servicing-guidelines"] p,
-.report-view .report-insight-card[data-insight-id="warranty-status"] p {
+.report-view .report-insight-card[data-insight-id="warranty-status"] p,
+.report-view .report-insight-card[data-insight-id="recall"] p {
   text-align: left;
-  line-height: 1.4;
+  line-height: 1.5;
+}
+
+.report-view .report-insight-card[data-insight-id="rideshare"] .report-insight-advisory,
+.report-view .report-insight-card[data-insight-id="recall"] .report-insight-advisory {
+  font-weight: 500;
 }
 
 .report-view .report-status-items span {
@@ -717,13 +734,19 @@ html.dark body {
 .report-hero-image-frame {
   flex: 1 1 auto;
   min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background-color: #f8fafc;
 }
 
 .report-hero-image-photo {
   object-fit: contain;
-  object-position: center center;
+  object-position: center 22%;
   background-color: #f8fafc;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
   /* Stock images often have a white matte; blend into the panel grey. */
   mix-blend-mode: multiply;
 }
@@ -754,10 +777,10 @@ html.dark body {
     mix-blend-mode: normal;
     background-color: transparent;
     width: 100%;
-    height: 100%;
-    max-height: none;
-    object-fit: cover;
-    object-position: center center;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center 22%;
   }
 }
 
@@ -1401,10 +1424,10 @@ html.dark body {
 
   .report-shell-insights-intro .report-hero-image img {
     width: 100% !important;
-    height: 100% !important;
-    max-height: none !important;
-    object-fit: cover !important;
-    object-position: center center !important;
+    height: auto !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center 22% !important;
     background-color: transparent !important;
   }
 
@@ -1579,8 +1602,8 @@ html.dark body {
   .report-shell-insights-intro .report-insight-card[data-insight-id="warranty-status"] p,
   .report-shell-insights-intro .report-insight-card[data-insight-id="recall"] p,
   .report-shell-insights-intro .report-insight-card[data-insight-id="registration"] p {
-    font-size: 7.5px !important;
-    line-height: 1.28 !important;
+    font-size: 8.5px !important;
+    line-height: 1.38 !important;
   }
 
   .report-shell-insights-key-insights .report-body.space-y-8 > * + * {
@@ -1610,9 +1633,9 @@ html.dark body {
   .report-shell-insights-page1 .report-hero-image,
   .report-shell-insights-intro .report-hero-image {
     position: relative !important;
-    min-height: 28mm !important;
+    min-height: 36mm !important;
     height: auto !important;
-    max-height: 32mm !important;
+    max-height: 48mm !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
@@ -1638,8 +1661,8 @@ html.dark body {
     min-height: 0 !important;
     max-height: none !important;
     display: flex !important;
-    align-items: stretch !important;
-    justify-content: stretch !important;
+    align-items: center !important;
+    justify-content: center !important;
     padding: 0 !important;
   }
 
@@ -1647,11 +1670,11 @@ html.dark body {
     position: static !important;
     display: block !important;
     width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
-    object-fit: cover !important;
-    object-position: center center !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center 22% !important;
     background-color: transparent !important;
   }
 
@@ -2273,8 +2296,8 @@ html.dark body {
     min-height: 0 !important;
     max-height: none !important;
     display: flex !important;
-    align-items: stretch !important;
-    justify-content: stretch !important;
+    align-items: center !important;
+    justify-content: center !important;
     padding: 0 !important;
     background-color: #f8fafc !important;
   }
@@ -2284,11 +2307,11 @@ html.dark body {
     position: static !important;
     display: block !important;
     width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
-    object-fit: cover !important;
-    object-position: center center !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center 22% !important;
     background-color: transparent !important;
     border: none !important;
     outline: none !important;
@@ -2408,9 +2431,10 @@ html.dark body {
 
   .report-insight-card[data-insight-id="rideshare"] p,
   .report-insight-card[data-insight-id="servicing-guidelines"] p,
-  .report-insight-card[data-insight-id="warranty-status"] p {
-    font-size: 7.5px !important;
-    line-height: 1.32 !important;
+  .report-insight-card[data-insight-id="warranty-status"] p,
+  .report-insight-card[data-insight-id="recall"] p {
+    font-size: 8.5px !important;
+    line-height: 1.38 !important;
   }
 
   .report-insights-grid {
